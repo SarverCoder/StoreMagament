@@ -1,4 +1,6 @@
-﻿namespace StoreManagement.Domain.Entities;
+﻿using StoreManagement.Domain.Enums;
+
+namespace StoreManagement.Domain.Entities;
 
 public class Payment
 {

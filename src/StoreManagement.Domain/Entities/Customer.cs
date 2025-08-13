@@ -1,4 +1,5 @@
 ﻿using StoreManagement.Domain.Common;
+using StoreManagement.Domain.Enums;
 
 namespace StoreManagement.Domain.Entities;
 
