@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StoreManagement.Domain.Entities;
+using System.Reflection;
 
 namespace StoreManagement.DataAccess.Persistence;
 
@@ -11,7 +12,7 @@ public class DatabaseContext : DbContext
     public DbSet<Category> Categories { get; set; }
     public DbSet<CategoryTranslation> CategoryTranslations { get; set; }
     public DbSet<Customer> Customers { get; set; }
-    public DbSet<Employee> Employees { get; set; }
+    public DbSet<User> Users { get; set; }  
     public DbSet<Image> Images { get; set; }
     public DbSet<Inventory> Inventories { get; set; }
     public DbSet<Order> Orders { get; set; }
@@ -20,4 +21,9 @@ public class DatabaseContext : DbContext
     public DbSet<ProductTranslation> ProductTranslations { get; set; }
     public DbSet<Store> Stores { get; set; }
 
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        base.OnModelCreating(modelBuilder);
+    }
 }

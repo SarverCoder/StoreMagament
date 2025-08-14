@@ -1,3 +1,6 @@
+using StoreManagement.Application;
+using StoreManagement.DataAccess;
+using StoreManagement.WebApi.Extensions;
 using StoreManagement.WebApi.Middlewares;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,7 +12,10 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-
+builder.Services
+    .AddPresentation(builder.Configuration)
+    .AddApplication(builder.Environment, builder.Configuration)
+    .AddDataAccess(builder.Configuration);
 
 var app = builder.Build();
 
