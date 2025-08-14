@@ -1,8 +1,23 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using StoreManagement.Domain.Entities;
 
 namespace StoreManagement.DataAccess.Persistence;
 
 public class DatabaseContext : DbContext
 {
-    
+    public DatabaseContext(DbContextOptions options) : base(options)
+    { }
+
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<CategoryTranslation> CategoryTranslations { get; set; }
+    public DbSet<Customer> Customers { get; set; }
+    public DbSet<Employee> Employees { get; set; }
+    public DbSet<Image> Images { get; set; }
+    public DbSet<Inventory> Inventories { get; set; }
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderItem> OrderItems { get; set; }
+    public DbSet<Product> Products { get; set; }
+    public DbSet<ProductTranslation> ProductTranslations { get; set; }
+    public DbSet<Store> Stores { get; set; }
+
 }
