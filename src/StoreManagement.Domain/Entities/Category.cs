@@ -1,6 +1,8 @@
-﻿namespace StoreManagement.Domain.Entities;
+﻿using StoreManagement.Domain.Common;
 
-public class Category
+namespace StoreManagement.Domain.Entities;
+
+public class Category : BaseEntity
 {
     public ICollection<CategoryTranslation> Translations { get; set; }
     public ICollection<Product> Products { get; set; }  

@@ -1,6 +1,8 @@
-﻿namespace StoreManagement.Domain.Entities;
+﻿using StoreManagement.Domain.Common;
 
-public class CategoryTranslation
+namespace StoreManagement.Domain.Entities;
+
+public class CategoryTranslation : BaseEntity
 {
     public long CategoryId { get; set; }
     public Category Category { get; set; }

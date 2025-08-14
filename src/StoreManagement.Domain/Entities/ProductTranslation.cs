@@ -1,6 +1,8 @@
-﻿namespace StoreManagement.Domain.Entities;
+﻿using StoreManagement.Domain.Common;
 
-public class ProductTranslation
+namespace StoreManagement.Domain.Entities;
+
+public class ProductTranslation : BaseEntity
 {
     public long ProductId { get; set; }
     public Product Product { get; set; }
