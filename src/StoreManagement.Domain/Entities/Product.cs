@@ -1,20 +1,16 @@
-﻿namespace StoreManagement.Domain.Entities;
+﻿using StoreManagement.Domain.Common;
 
-public class Product
+namespace StoreManagement.Domain.Entities;
+
+public class Product : Auditable
 {
-    public int Id { get; set; }
-    public string Name { get; set; }
-    public string Description { get; set; }
-    public decimal Price { get; set; }
-    public int CategoryId { get; set; }
-    public ProductCategory Category { get; set; }
-    public int StockQuantity { get; set; }
-    public string Dimensions { get; set; }
-    public string Color { get; set; }
-    public string Material { get; set; }
-    public string SKU { get; set; }
-    public string ImageUrl { get; set; }
-    public bool IsActive { get; set; }
-
+    public string? ProductSize { get; set; }
+    public long ProductCount { get; set; } 
+    public decimal SellPrice { get; set; } 
+    public decimal NaturalPrice { get; set; }   
+    public string? ProductBrandName { get; set; }
+    public bool Situation { get; set; } = false;
+    public ICollection<Image> Images { get; set; }
+    public ICollection<ProductTranslation> Translations { get; set; }
     public ICollection<OrderItem> OrderItems { get; set; }
 }

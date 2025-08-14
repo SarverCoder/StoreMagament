@@ -7,7 +7,7 @@ public class Store : BaseEntity
     public string Name { get; set; }
     public string Address { get; set; }
     public string PhoneNumber { get; set; }
-    public string Email { get; set; }
+    public string? Email { get; set; }
 
     public ICollection<Employee> Employees { get; set; }
     public ICollection<Inventory> InventoryItems { get; set; }
