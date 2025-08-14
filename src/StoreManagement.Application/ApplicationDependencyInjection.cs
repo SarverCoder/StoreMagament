@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StoreManagement.Application.Services;
+using StoreManagement.Application.Services.Implementations;
 
 namespace StoreManagement.Application;
 
@@ -19,11 +21,11 @@ public static class ApplicationDependencyInjection
 
     private static void AddServices(this IServiceCollection services, IWebHostEnvironment env)
     {
-        
+        services.AddScoped<ICategoryService, CategoryService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {
-        
+        services.AddAutoMapper(typeof(ICategoryService));
     }
 
 }
