@@ -1,4 +1,6 @@
-﻿namespace StoreManagement.Application.Models.Products;
+﻿using StoreManagement.Application.Models.Images;
+
+namespace StoreManagement.Application.Models.Products;
 
 public class ProductGetDto
 {
@@ -11,7 +13,7 @@ public class ProductGetDto
     public bool Situation { get; set; } = false;
 
     public List<ProductTranslationResponseDto> Translations { get; set; } = new();
-    public List<ImageResponseDto> Images { get; set; } = new();
+    public List<ImageGetDto> Images { get; set; } = new();
 }
 
 public class ProductTranslationResponseDto
