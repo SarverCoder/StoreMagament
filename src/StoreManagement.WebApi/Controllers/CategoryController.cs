@@ -13,13 +13,13 @@ public class CategoryController : ControllerBase
 
     // GET: api/category
     [HttpGet]
-    public async Task<ActionResult<List<CategoryGetDto>>> GetAll()
-        => Ok(await _service.GetAllCategories());
+    public async Task<ActionResult<List<CategoryGetDto>>> GetAll(string language)
+        => Ok(await _service.GetAllCategories(language));
 
     // GET: api/category/5
     [HttpGet("{id:long}")]
-    public async Task<ActionResult<CategoryGetDto>> GetById(long id)
-        => Ok(await _service.GetCategoryById(id));
+    public async Task<ActionResult<CategoryGetDto>> GetById(long id,string language)
+        => Ok(await _service.GetCategoryById(id,language));
 
     // POST: api/category
     [HttpPost]

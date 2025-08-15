@@ -2,20 +2,24 @@
 using StoreManagement.Application.Models.Categories;
 using StoreManagement.Domain.Entities;
 
-namespace StoreManagement.Application.MappingProfiles;
-
 public class CategoryProfile : Profile
 {
     public CategoryProfile()
     {
-        // Child
-        CreateMap<Category, CategoryGetDto>();
+        // CHILD mapping — MUHIM!
+        CreateMap<CategoryCreateTranslationDto, CategoryTranslation>();
+        CreateMap<CategoryUpdateTranslationDto, CategoryTranslation>();
+        CreateMap<CategoryTranslation, CategoryGetTranslationDto>();
 
-        // GET: Entity -> DTO
-        CreateMap<CategoryCreateDto, Category>();
+        // PARENT mapping
+        CreateMap<CategoryCreateDto, Category>()
+            .ForMember(d => d.Translations, o => o.MapFrom(s => s.Translations));
 
-        // CREATE: DTO -> Entity
-        CreateMap<CategoryUpdateDto, Category>();
+        CreateMap<CategoryUpdateDto, Category>()
+            .ForMember(d => d.Translations, o => o.MapFrom(s => s.Translations))
+            .ForMember(d => d.Id, o => o.Ignore());
 
+        CreateMap<Category, CategoryGetDto>()
+            .ForMember(d => d.CategoryId, o => o.MapFrom(s => s.Id));
     }
 }

@@ -12,6 +12,6 @@ public interface ICategoryService
     Task CreateCategory(CategoryCreateDto categoryCreateDto);
     Task UpdateCategory(long categoryId, CategoryUpdateDto categoryUpdateDto);
     Task DeleteCategory(long categoryId);
-    Task<CategoryGetDto> GetCategoryById(long categoryId);
-    Task<List<CategoryGetDto>> GetAllCategories();
+    Task<CategoryGetDto> GetCategoryById(long categoryId,string language);
+    Task<List<CategoryGetDto>> GetAllCategories(string language);
 }
