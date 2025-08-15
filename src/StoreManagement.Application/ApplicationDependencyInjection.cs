@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StoreManagement.Application.Services;
@@ -15,13 +14,14 @@ public static class ApplicationDependencyInjection
 
         services.RegisterAutoMapper();
 
-
         return services;
     }
 
     private static void AddServices(this IServiceCollection services, IWebHostEnvironment env)
     {
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IImageService, ImageService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {

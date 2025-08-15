@@ -12,10 +12,14 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddHttpContextAccessor();
+
 builder.Services
     .AddPresentation(builder.Configuration)
     .AddApplication(builder.Environment, builder.Configuration)
     .AddDataAccess(builder.Configuration);
+
+builder.Services.AddDirectoryBrowser();
 
 var app = builder.Build();
 
@@ -29,6 +33,8 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 
 app.UseAuthorization();
 
