@@ -43,20 +43,35 @@ public class CategoryService : ICategoryService
         await _context.SaveChangesAsync();
     }
 
-    public async Task<List<CategoryGetDto>> GetAllCategories()
+    public async Task<List<CategoryGetDto>> GetAllCategories(string language)
     {
         var categories = await _context.Categories
             .Include(c => c.Translations)
+            .Select(c => new Category
+            {
+                Id = c.Id,
+                Translations = c.Translations
+                    .Where(t => t.Language == language)
+                    .ToList()
+            })
             .ToListAsync();
 
         return _mapper.Map<List<CategoryGetDto>>(categories);
     }
 
 
-    public async Task<CategoryGetDto> GetCategoryById(long categoryId)
+
+    public async Task<CategoryGetDto> GetCategoryById(long categoryId, string language)
     {
         var category = await _context.Categories
             .Include(c => c.Translations)
+            .Select(c => new Category
+            {
+                Id = c.Id,
+                Translations = c.Translations
+                    .Where(t => t.Language == language)
+                    .ToList()
+            })
             .FirstOrDefaultAsync(c => c.Id == categoryId);
 
         if (category == null)
@@ -64,6 +79,7 @@ public class CategoryService : ICategoryService
 
         return _mapper.Map<CategoryGetDto>(category);
     }
+
 
 
     public async Task UpdateCategory(long categoryId, CategoryUpdateDto categoryUpdateDto)
@@ -75,24 +91,27 @@ public class CategoryService : ICategoryService
         if (category == null)
             throw new NotFoundException("Category not found");
 
-        if (categoryUpdateDto.Translations == null || categoryUpdateDto.Translations.Count < 2)
+        if (categoryUpdateDto?.Translations == null || categoryUpdateDto.Translations.Count < 2)
             throw new ValidationException("Exactly two translations are required");
 
-
-        var updateCategory = _mapper.Map<CategoryGetDto>(category);
-
-
-        foreach (var translation in categoryUpdateDto.Translations)
+        // update in-place by language
+        foreach (var t in categoryUpdateDto.Translations)
         {
-            var existingTranslation = category.Translations
-                .FirstOrDefault(t => t.Language == translation.Language);
-            if (existingTranslation != null)
+            var existing = category.Translations
+                .FirstOrDefault(x => string.Equals(x.Language, t.Language, StringComparison.OrdinalIgnoreCase));
+
+            if (existing != null)
             {
-                existingTranslation.CategoryName = translation.CategoryName;
+                existing.CategoryName = t.CategoryName;
+                // optional: normalize the stored language to input casing
+                existing.Language = t.Language;
             }
-           
+          
         }
-        _context.CategoryTranslations.UpdateRange(category.Translations);
+
+
+        await _context.SaveChangesAsync();
     }
+
 
 }
