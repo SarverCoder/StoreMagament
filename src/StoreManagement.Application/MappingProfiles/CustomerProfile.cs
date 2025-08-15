@@ -17,7 +17,7 @@ public class CustomerProfile : Profile
         CreateMap<CustomerUpdateDto, Customer>()
             .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
-        // Mapping -> DTO (Status string, TotalPurchase from Orders)
+
         CreateMap<Customer, CustomerGetDto>()
             .ForMember(d => d.CustomerStatus,
                 opt => opt.MapFrom(s => s.CustomerStatus.ToString()))

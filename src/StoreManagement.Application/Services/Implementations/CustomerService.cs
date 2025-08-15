@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Customer;
 using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
@@ -22,7 +23,7 @@ namespace StoreManagement.Application.Services.Implementations
 
 
 
-        public async Task CreateAsync(CustomerCreateDto dto)
+        public async Task<ApiResult<string>> CreateAsync(CustomerCreateDto dto)
         {
             if (dto == null)
                 throw new ValidationException("Customer cannot be null");
@@ -30,9 +31,10 @@ namespace StoreManagement.Application.Services.Implementations
             entity.CustomerStatus = CustomerType.Regular; // Default status
             _context.Customers.Add(entity);
             await _context.SaveChangesAsync();
+            return ApiResult<string>.Success("Customer created successfully");
         }
 
-        public async Task DeleteAsync(long id)
+        public async Task<ApiResult<string>> DeleteAsync(long id)
         {
             var entity = await _context.Customers.FirstOrDefaultAsync(x => x.Id == id);
             if (entity == null)
@@ -40,18 +42,29 @@ namespace StoreManagement.Application.Services.Implementations
 
             _context.Customers.Remove(entity);
             await _context.SaveChangesAsync();
+            return ApiResult<string>.Success("Customer deleted successfully");
         }
 
         public async Task<List<CustomerGetDto>> GetAllAsync()
         {
             var customers = await _context.Customers
-                .Include(c => c.Orders)
                 .ToListAsync();
 
             return _mapper.Map<List<CustomerGetDto>>(customers);
         }
 
-        public async Task UpdateAsync(long id, CustomerUpdateDto dto)
+        public async Task<CustomerGetDto> GetByIdAsync(long id)
+        {
+            var entity = await _context.Customers
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (entity == null)
+                throw new NotFoundException($"This {id} Customer not Found");
+
+            return _mapper.Map<CustomerGetDto>(entity);
+        }
+
+        public async Task<ApiResult<string>> UpdateAsync(long id, CustomerUpdateDto dto)
         {
             var entity = await _context.Customers.FirstOrDefaultAsync(x => x.Id == id);
             if (entity == null)
@@ -59,6 +72,7 @@ namespace StoreManagement.Application.Services.Implementations
 
             _mapper.Map(dto, entity);
             await _context.SaveChangesAsync();
+            return ApiResult<string>.Success("Customer updated successfully");
         }
     }
 }

@@ -6,12 +6,11 @@ public class CategoryProfile : Profile
 {
     public CategoryProfile()
     {
-        // CHILD mapping — MUHIM!
         CreateMap<CategoryCreateTranslationDto, CategoryTranslation>();
         CreateMap<CategoryUpdateTranslationDto, CategoryTranslation>();
         CreateMap<CategoryTranslation, CategoryGetTranslationDto>();
 
-        // PARENT mapping
+
         CreateMap<CategoryCreateDto, Category>()
             .ForMember(d => d.Translations, o => o.MapFrom(s => s.Translations));
 

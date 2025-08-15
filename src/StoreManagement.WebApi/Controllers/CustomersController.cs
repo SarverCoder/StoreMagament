@@ -22,15 +22,15 @@ public class CustomersController : ControllerBase
     public async Task<ActionResult<List<CustomerGetDto>>> GetAll()
     {
         var result = await _service.GetAllAsync();
-        return Ok(result);
+        return result;
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Create([FromBody] CustomerCreateDto dto)
     {
-        await _service.CreateAsync(dto);
-        return NoContent(); // Agar GetById bo'lsa, 201 CreatedAtAction qaytarish mumkin
+       var result = await _service.CreateAsync(dto);
+        return Ok(result); 
     }
 
     [HttpPut("{id:long}")]
@@ -38,27 +38,28 @@ public class CustomersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(long id, [FromBody] CustomerUpdateDto dto)
     {
-        await _service.UpdateAsync(id, dto);
-        return NoContent();
+      var result =  await _service.UpdateAsync(id, dto);
+        return Ok(result);
     }
 
 
-    [HttpPatch("{id:long}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+   
+
+    [HttpGet("{id:long}")]
+    [ProducesResponseType(typeof(CustomerGetDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Patch(long id, [FromBody] CustomerUpdateDto dto)
+    public async Task<ActionResult<CustomerGetDto>> GetById(long id)
     {
-        await _service.UpdateAsync(id, dto);
-        return NoContent();
+        var result = await _service.GetByIdAsync(id);
+        return Ok(result);
     }
-
 
     [HttpDelete("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(long id)
     {
-        await _service.DeleteAsync(id);
-        return NoContent();
+      var result =  await _service.DeleteAsync(id);
+        return Ok(result);
     }
 }
