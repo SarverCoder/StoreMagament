@@ -25,13 +25,11 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IStoreService, StoreService>();
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IImageService, ImageService>();
+        services.AddScoped<ICustomerService, CustomerService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {
         services.AddAutoMapper(typeof(ICategoryService));
-
-
-        services.AddAutoMapper(typeof(IStoreService));
     }
 
 }

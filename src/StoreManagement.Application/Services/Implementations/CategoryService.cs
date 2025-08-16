@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using IdentityModel.Client;
 using Microsoft.EntityFrameworkCore;
+using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Categories;
 using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
@@ -19,7 +20,7 @@ public class CategoryService : ICategoryService
         _mapper = mapper;
     }
 
-    public async Task CreateCategory(CategoryCreateDto categoryCreateDto)
+    public async Task<ApiResult<string>> CreateCategory(CategoryCreateDto categoryCreateDto)
     {
        if(categoryCreateDto.Translations == null || categoryCreateDto == null)
         {
@@ -28,9 +29,9 @@ public class CategoryService : ICategoryService
         var category = _mapper.Map<Category>(categoryCreateDto);
         await _context.Categories.AddAsync(category);
         await _context.SaveChangesAsync();
+        return ApiResult<string>.Success("Category created successfully");
     }
-
-    public async Task DeleteCategory(long categoryId)
+    public async Task<ApiResult<string>> DeleteCategory(long categoryId)
     {
         var entity = await _context.Categories
                 .Include(c => c.Translations)
@@ -41,25 +42,18 @@ public class CategoryService : ICategoryService
         _context.CategoryTranslations.RemoveRange(entity.Translations); 
         _context.Categories.Remove(entity);                            
         await _context.SaveChangesAsync();
+        return ApiResult<string>.Success("Category deleted successfully");
     }
-
     public async Task<List<CategoryGetDto>> GetAllCategories(string language)
     {
         var categories = await _context.Categories
-            .Include(c => c.Translations)
-            .Select(c => new Category
-            {
-                Id = c.Id,
-                Translations = c.Translations
-                    .Where(t => t.Language == language)
-                    .ToList()
-            })
+            .Where(c => c.Translations.Any(t => t.Language == language))                 // faqat moslari
+            .Include(c => c.Translations.Where(t => t.Language == language))             // faqat shu til
+            .AsNoTracking()
             .ToListAsync();
 
         return _mapper.Map<List<CategoryGetDto>>(categories);
     }
-
-
 
     public async Task<CategoryGetDto> GetCategoryById(long categoryId, string language)
     {
@@ -79,10 +73,7 @@ public class CategoryService : ICategoryService
 
         return _mapper.Map<CategoryGetDto>(category);
     }
-
-
-
-    public async Task UpdateCategory(long categoryId, CategoryUpdateDto categoryUpdateDto)
+    public async Task<ApiResult<string>> UpdateCategory(long categoryId, CategoryUpdateDto categoryUpdateDto)
     {
         var category = await _context.Categories
             .Include(c => c.Translations)
@@ -103,15 +94,11 @@ public class CategoryService : ICategoryService
             if (existing != null)
             {
                 existing.CategoryName = t.CategoryName;
-                // optional: normalize the stored language to input casing
                 existing.Language = t.Language;
             }
           
         }
-
-
         await _context.SaveChangesAsync();
+        return ApiResult<string>.Success("Category updated successfully");
     }
-
-
 }
