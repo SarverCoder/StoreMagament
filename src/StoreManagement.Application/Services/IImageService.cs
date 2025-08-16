@@ -1,0 +1,11 @@
+﻿using Microsoft.AspNetCore.Http;
+using StoreManagement.Domain.Entities;
+
+namespace StoreManagement.Application.Services;
+
+public interface IImageService
+{
+    public Task<Image> UploadImageAsync(IFormFile file);
+    public Task<IEnumerable<Image>> UploadImagesAsync(IEnumerable<IFormFile> files);
+    public Task<bool> DeleteImageAsync(long imageId);
+}
