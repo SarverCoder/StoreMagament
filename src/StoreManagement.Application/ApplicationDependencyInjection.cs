@@ -20,12 +20,18 @@ public static class ApplicationDependencyInjection
     private static void AddServices(this IServiceCollection services, IWebHostEnvironment env)
     {
         services.AddScoped<ICategoryService, CategoryService>();
+
+
+        services.AddScoped<IStoreService, StoreService>();
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IImageService, ImageService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {
         services.AddAutoMapper(typeof(ICategoryService));
+
+
+        services.AddAutoMapper(typeof(IStoreService));
     }
 
 }
