@@ -10,6 +10,9 @@ public class Store : BaseEntity
     public string? Email { get; set; }  
     public int StoreEmployeeCount { get; set; }
 
+
+    public ICollection<Order> Orders { get; set; }  
+    public ICollection<Customer> Customers { get; set; }    
     public ICollection<Product> Products { get; set; }      
     public ICollection<User> Employees { get; set; }
 }
