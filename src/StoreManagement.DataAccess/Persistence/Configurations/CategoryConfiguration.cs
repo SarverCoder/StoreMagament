@@ -9,6 +9,7 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
     public void Configure(EntityTypeBuilder<Category> builder)
     {
         builder.HasKey(c => c.Id);
+
         builder.HasMany(c => c.Translations)
             .WithOne(t => t.Category)
             .HasForeignKey(t => t.CategoryId)

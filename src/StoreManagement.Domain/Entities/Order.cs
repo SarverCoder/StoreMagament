@@ -19,8 +19,6 @@ public class Order : BaseEntity
 
 
 
-
-
     public decimal AdvancePayment { get; set; }
     public decimal DiscountAmount { get; set; }
     public decimal TotalAmount { get; set; }
