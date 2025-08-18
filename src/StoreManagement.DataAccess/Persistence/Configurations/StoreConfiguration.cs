@@ -10,8 +10,6 @@ public class StoreConfiguration : IEntityTypeConfiguration<Store>
     {
         builder.HasIndex(x => x.PhoneNumber)
           .IsUnique();
-        builder.HasMany(s => s.InventoryItems)
-            .WithOne(i => i.Store)
-            .HasForeignKey(i => i.StoreId);
+
     }
 }

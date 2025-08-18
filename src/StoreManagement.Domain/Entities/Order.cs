@@ -8,12 +8,27 @@ public class Order : BaseEntity
     public long CustomerId { get; set; }
     public Customer Customer { get; set; }
     public long? EmployeeId { get; set; }
-    public User Employee { get; set; }  
+    public User Employee { get; set; }
+    public long? StoreId { get; set; }
+    public Store Store { get; set; }
+
+
     public DateTime OrderDate { get; set; } = DateTime.UtcNow;
     public DateTime? DeliveryDate { get; set; }
+    public OrderStatus Status { get; set; } = OrderStatus.Yangi;
+
+
+
+
+
+    public decimal AdvancePayment { get; set; }
+    public decimal DiscountAmount { get; set; }
     public decimal TotalAmount { get; set; }
-    public OrderStatus Status { get; set; }
-    public string DeliveryAddress { get; set; }
+    public decimal OriginalAmount { get; set; }
+    public decimal RemainingAmount { get; set; }
+
+
+    public int ReminingDate { get; set; }
     public string Notes { get; set; }
 
     public ICollection<OrderItem> OrderItems { get; set; }

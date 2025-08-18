@@ -11,5 +11,4 @@ public class Store : BaseEntity
     public int StoreEmployeeCount { get; set; } 
 
     public ICollection<User> Employees { get; set; }
-    public ICollection<Inventory> InventoryItems { get; set; }
 }

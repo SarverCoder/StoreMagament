@@ -14,6 +14,9 @@ public class Product : Auditable
     public Category Category { get; set; }
     public long CategoryId { get; set; }
 
+    public long? StoreId { get; set; }
+    public Store Store { get; set; }
+
     public ICollection<Image> Images { get; set; }
     public ICollection<ProductTranslation> Translations { get; set; }
     public ICollection<OrderItem> OrderItems { get; set; }
