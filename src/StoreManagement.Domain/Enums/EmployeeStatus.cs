@@ -1,8 +1,8 @@
 ﻿namespace StoreManagement.Domain.Enums;
 
-public enum UserRoleType
+public enum EmployeeStatus
 {
     Admin = 1,
-    Worker = 2,
-    Courier = 3
+    Seller ,
+    Courier
 }

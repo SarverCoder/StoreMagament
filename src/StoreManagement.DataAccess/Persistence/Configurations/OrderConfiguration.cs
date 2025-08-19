@@ -16,5 +16,10 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
             .WithMany(e => e.Orders)
             .HasForeignKey(o => o.EmployeeId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasOne(e => e.Store)
+            .WithMany(s => s.Orders)
+            .HasForeignKey(e => e.StoreId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

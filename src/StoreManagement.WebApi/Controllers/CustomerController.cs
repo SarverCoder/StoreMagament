@@ -1,17 +1,16 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using StoreManagement.Application.Models.Customer;
 using StoreManagement.Application.Services;
 
 namespace StoreManagement.WebApi.Controllers;
 
+[Route("api/[controller]")] 
 [ApiController]
-[Route("api/[controller]")] // -> api/customers
-public class CustomersController : ControllerBase
+public class CustomerController : ControllerBase
 {
     private readonly ICustomerService _service;
 
-    public CustomersController(ICustomerService service)
+    public CustomerController(ICustomerService service)
     {
         _service = service;
     }

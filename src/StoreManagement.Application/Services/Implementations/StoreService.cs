@@ -5,11 +5,6 @@ using StoreManagement.Application.Models.Stories;
 using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
 using StoreManagement.Domain.Exceptions;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace StoreManagement.Application.Services.Implementations;
 
@@ -29,7 +24,7 @@ public class StoreService : IStoreService
         if (dto == null)
             throw new ValidationException("Store Model cannot be null");
         var entity = _mapper.Map<Store>(dto);
-        _context.Stores.Add(entity);
+        await _context.Stores.AddAsync(entity);
         await _context.SaveChangesAsync();
         return ApiResult<string>.Success("Store created successfully");
     }

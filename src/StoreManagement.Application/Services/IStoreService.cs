@@ -1,10 +1,5 @@
 ﻿using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Stories;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace StoreManagement.Application.Services;
 

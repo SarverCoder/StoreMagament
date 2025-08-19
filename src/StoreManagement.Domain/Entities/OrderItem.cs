@@ -4,7 +4,6 @@ namespace StoreManagement.Domain.Entities;
 
 public class OrderItem : BaseEntity
 {
-   
     public long OrderId { get; set; }   
     public Order Order { get; set; }
     public long ProductId { get; set; } 

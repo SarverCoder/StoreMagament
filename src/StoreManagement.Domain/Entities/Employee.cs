@@ -3,7 +3,7 @@ using StoreManagement.Domain.Enums;
 
 namespace StoreManagement.Domain.Entities;
 
-public class User : BaseEntity
+public class Employee : BaseEntity
 {
     public string FullName { get; set; }
     public string UserName { get; set; }
@@ -13,11 +13,13 @@ public class User : BaseEntity
     public string? RefreshToken { get; set; }
     public DateTime? TokenExpiryTime { get; set; }
     public DateOnly DateOfBirth { get; set; }
-    public UserRoleType RoleType { get; set; }
-
-    public Store Store { get; set; }
+    public DateTime HireDate { get; set; } = DateTime.UtcNow;
+    public decimal Salary { get; set; } 
+    public decimal Precent { get; set; }
+    public EmployeeStatus EmployeeStatus { get; set; }
     public long StoreId { get; set; }
 
-
+    public Store Store { get; set; }
     public ICollection<Order> Orders { get; set; }
 }
+

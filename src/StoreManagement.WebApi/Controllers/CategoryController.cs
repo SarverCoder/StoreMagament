@@ -1,12 +1,11 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using StoreManagement.Application.Models.Categories;
 using StoreManagement.Application.Services;
 
 namespace StoreManagement.WebApi.Controllers;
 
+[Route("api/[controller]")]
 [ApiController]
-[Route("api/category")]
 public class CategoryController : ControllerBase
 {
     private readonly ICategoryService _service;

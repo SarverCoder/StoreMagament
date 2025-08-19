@@ -28,7 +28,7 @@ namespace StoreManagement.Application.Services.Implementations
             if (dto == null)
                 throw new ValidationException("Customer cannot be null");
             var entity = _mapper.Map<Customer>(dto);
-            entity.CustomerStatus = CustomerType.Regular; // Default status
+            entity.CustomerStatus = CustomerType.Oddiy; // Default status
             _context.Customers.Add(entity);
             await _context.SaveChangesAsync();
             return ApiResult<string>.Success("Customer created successfully");

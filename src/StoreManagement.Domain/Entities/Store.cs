@@ -2,7 +2,7 @@
 
 namespace StoreManagement.Domain.Entities;
 
-public class Store : BaseEntity
+public class Store : Auditable
 {
     public string StoreName { get; set; }
     public string Address { get; set; }
@@ -14,5 +14,5 @@ public class Store : BaseEntity
     public ICollection<Order> Orders { get; set; }  
     public ICollection<Customer> Customers { get; set; }    
     public ICollection<Product> Products { get; set; }      
-    public ICollection<User> Employees { get; set; }
+    public ICollection<Employee> Employees { get; set; }
 }

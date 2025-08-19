@@ -1,6 +1,4 @@
-﻿using StoreManagement.Domain.Enums;
-
-namespace StoreManagement.Application.Models.Customer;
+﻿namespace StoreManagement.Application.Models.Customer;
 
 public class CustomerCreateDto
 {

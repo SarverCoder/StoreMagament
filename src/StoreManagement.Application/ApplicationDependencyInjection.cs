@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StoreManagement.Application.Helpers.GenerateJwt;
+using StoreManagement.Application.Helpers.PasswordHasher;
 using StoreManagement.Application.Services;
 using StoreManagement.Application.Services.Implementations;
 
@@ -26,6 +28,9 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IImageService, ImageService>();
         services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<IJwtTokenHandler, JwtTokenHandler>();
+        services.AddScoped<IPasswordHasher, PasswordHasher>();
+        services.AddScoped<IAuthService, AuthService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {

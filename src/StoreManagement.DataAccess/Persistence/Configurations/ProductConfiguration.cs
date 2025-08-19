@@ -16,5 +16,10 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .WithOne(t => t.Product)
             .HasForeignKey(t => t.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(e => e.Store)
+            .WithMany(s => s.Products)
+            .HasForeignKey(e => e.StoreId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

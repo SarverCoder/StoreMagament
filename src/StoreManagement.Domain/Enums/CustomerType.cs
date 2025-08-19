@@ -2,8 +2,7 @@
 
 public enum CustomerType
 {
-    Regular,
-    VIP,
-    Corporate
+    Oddiy,
+    VIP
 }
 

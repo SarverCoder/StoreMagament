@@ -8,7 +8,7 @@ public class Order : BaseEntity
     public long CustomerId { get; set; }
     public Customer Customer { get; set; }
     public long? EmployeeId { get; set; }
-    public User Employee { get; set; }
+    public Employee Employee { get; set; }
     public long? StoreId { get; set; }
     public Store Store { get; set; }
 
@@ -29,5 +29,6 @@ public class Order : BaseEntity
     public int ReminingDate { get; set; }
     public string Notes { get; set; }
 
+    public ICollection<Payment> Payments { get; set; }
     public ICollection<OrderItem> OrderItems { get; set; }
 }
