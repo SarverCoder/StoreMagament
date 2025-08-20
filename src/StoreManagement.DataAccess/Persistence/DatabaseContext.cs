@@ -7,7 +7,9 @@ namespace StoreManagement.DataAccess.Persistence;
 public class DatabaseContext : DbContext
 {
     public DatabaseContext(DbContextOptions options) : base(options)
-    { }
+    {
+        Database.Migrate();
+    }
 
     public DbSet<Category> Categories { get; set; }
     public DbSet<CategoryTranslation> CategoryTranslations { get; set; }
