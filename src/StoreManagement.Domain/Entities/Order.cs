@@ -14,7 +14,7 @@ public class Order : BaseEntity
 
 
     public DateTime OrderDate { get; set; } = DateTime.UtcNow;
-    public DateTime? DeliveryDate { get; set; }
+    public DateTime? ReadyDate { get; set; }
     public OrderStatus Status { get; set; } = OrderStatus.Yangi;
 
 

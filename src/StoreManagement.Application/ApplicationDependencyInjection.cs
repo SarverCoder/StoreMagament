@@ -31,6 +31,8 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IJwtTokenHandler, JwtTokenHandler>();
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IEmployeeService, EmployeeService>();
+        services.AddScoped<IOrderService, OrderService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {

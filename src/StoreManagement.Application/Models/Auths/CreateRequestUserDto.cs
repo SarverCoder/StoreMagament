@@ -11,5 +11,5 @@ public class CreateRequestUserDto
     public string Password { get; set; }
     public long StoreId { get; set; }   
     public DateOnly DateOfBirth { get; set; }
-    public EmployeeStatus UserRoleType { get; set; }
+    public EmployeeStatus EmployeeStatus { get; set; }
 }

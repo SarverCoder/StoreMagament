@@ -22,6 +22,10 @@ public static class DataAccessDependencyInjection
 
         services.AddDbContext<DatabaseContext>(options =>
             options.UseNpgsql(connectionString,
-                opt => opt.MigrationsAssembly(typeof(DatabaseContext).Assembly.FullName)));
+                opt =>
+                {
+                    opt.MigrationsAssembly(typeof(DatabaseContext).Assembly.FullName)
+                        .UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+                }));
     }
 }

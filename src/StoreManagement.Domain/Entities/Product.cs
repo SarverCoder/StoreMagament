@@ -11,9 +11,6 @@ public class Product : Auditable
     public string? ProductBrandName { get; set; }
     public bool Situation { get; set; } = false;
 
-    public Category Category { get; set; }
-    public long CategoryId { get; set; }
-
     public long? StoreId { get; set; }
     public Store Store { get; set; }
 

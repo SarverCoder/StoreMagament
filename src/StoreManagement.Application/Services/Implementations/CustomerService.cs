@@ -4,7 +4,6 @@ using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Customer;
 using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
-using StoreManagement.Domain.Enums;
 using StoreManagement.Domain.Exceptions;
 
 
@@ -27,10 +26,12 @@ namespace StoreManagement.Application.Services.Implementations
         {
             if (dto == null)
                 throw new ValidationException("Customer cannot be null");
+
             var entity = _mapper.Map<Customer>(dto);
-            entity.CustomerStatus = CustomerType.Oddiy; // Default status
-            _context.Customers.Add(entity);
+
+            await _context.Customers.AddAsync(entity);
             await _context.SaveChangesAsync();
+
             return ApiResult<string>.Success("Customer created successfully");
         }
 
@@ -45,9 +46,10 @@ namespace StoreManagement.Application.Services.Implementations
             return ApiResult<string>.Success("Customer deleted successfully");
         }
 
-        public async Task<List<CustomerGetDto>> GetAllAsync()
+        public async Task<List<CustomerGetDto>> GetAllAsync(long storeId)
         {
             var customers = await _context.Customers
+                .Where(x => x.StoreId == storeId)
                 .ToListAsync();
 
             return _mapper.Map<List<CustomerGetDto>>(customers);
@@ -67,11 +69,13 @@ namespace StoreManagement.Application.Services.Implementations
         public async Task<ApiResult<string>> UpdateAsync(long id, CustomerUpdateDto dto)
         {
             var entity = await _context.Customers.FirstOrDefaultAsync(x => x.Id == id);
+
             if (entity == null)
                 throw new NotFoundException("Mijoz topilmadi");
 
             _mapper.Map(dto, entity);
             await _context.SaveChangesAsync();
+
             return ApiResult<string>.Success("Customer updated successfully");
         }
     }

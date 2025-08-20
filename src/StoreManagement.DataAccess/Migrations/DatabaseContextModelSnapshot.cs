@@ -239,9 +239,6 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<long>("CustomerId")
                         .HasColumnType("bigint");
 
-                    b.Property<DateTime?>("DeliveryDate")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<decimal>("DiscountAmount")
                         .HasColumnType("numeric");
 
@@ -257,6 +254,9 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<decimal>("OriginalAmount")
                         .HasColumnType("numeric");
+
+                    b.Property<DateTime?>("ReadyDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("RemainingAmount")
                         .HasColumnType("numeric");
@@ -359,7 +359,7 @@ namespace StoreManagement.DataAccess.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<long>("CategoryId")
+                    b.Property<long?>("CategoryId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreateAt")
@@ -405,6 +405,9 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("bigint");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CategoryName")
+                        .HasColumnType("text");
 
                     b.Property<string>("Language")
                         .IsRequired()
@@ -582,18 +585,14 @@ namespace StoreManagement.DataAccess.Migrations
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Product", b =>
                 {
-                    b.HasOne("StoreManagement.Domain.Entities.Category", "Category")
+                    b.HasOne("StoreManagement.Domain.Entities.Category", null)
                         .WithMany("Products")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CategoryId");
 
                     b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
                         .WithMany("Products")
                         .HasForeignKey("StoreId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Category");
 
                     b.Navigation("Store");
                 });
