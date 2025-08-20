@@ -11,5 +11,6 @@ public class ProductCreateDto
     public decimal NaturalPrice { get; set; } = 0;
     public string ProductBrandName { get; set; } = string.Empty;
     public bool Situation { get; set; } = false;
+    public long StoreId { get; set; }
     public List<IFormFile> Images { get; set; } = new();
 }
