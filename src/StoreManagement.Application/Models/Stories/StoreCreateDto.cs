@@ -4,7 +4,9 @@ public class StoreCreateDto
 {
     public string StoreName { get; set; } 
     public string Address { get; set; } 
-    public string PhoneNumber { get; set; } 
+    public string PhoneNumber { get; set; }
+    public string? Direction { get; set; }
+    public bool IsDemo { get; set; }
+    public bool IsBlocked { get; set; }
     public string? Email { get; set; }
-    public int StoreEmployeeCount { get; set; }
 }

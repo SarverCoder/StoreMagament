@@ -1,0 +1,182 @@
+﻿using Microsoft.EntityFrameworkCore;
+using StoreManagement.Application.Models.Dashboards;
+using StoreManagement.DataAccess.Persistence;
+using StoreManagement.Domain.Enums;
+using StoreManagement.Domain.Exceptions;
+
+
+namespace StoreManagement.Application.Services.Implementations;
+
+public class DashboardService : IDashboardService
+{
+    private readonly DatabaseContext _context;
+
+    public DashboardService(DatabaseContext context)
+    {
+        _context = context;
+    }
+
+
+    public async Task<DashboardSummaryDto> GetSummaryAsync(long storeId)
+    {
+
+        var existingStore = await _context.Stores.AnyAsync(x => x.Id == storeId);
+
+        if (!existingStore)
+        {
+            throw new NotFoundException("Store not found");
+        }
+
+
+        int allOrders = await _context.Orders
+            .Where(o => o.StoreId == storeId)
+            .CountAsync();
+
+        decimal allRevenue = await _context.Orders
+            .Where(o => o.StoreId == storeId)
+            .SumAsync(o => (decimal?)o.AdvancePayment) ?? 0m;
+
+        decimal allCom = await _context.Orders
+            .Where(o => o.StoreId == storeId)
+            .Include(o => o.Employee)
+            .SumAsync(o => (decimal?)(o.TotalAmount * (o.Employee.Precent / 100))) ?? 0m;
+
+        decimal allSalary = await _context.Orders
+            .Where(o => o.StoreId == storeId)
+            .Include(o => o.Employee)
+            .SumAsync(o => (decimal?)(o.TotalAmount * (o.Employee.Precent / 100) + o.Employee.Salary)) ?? 0m;
+
+        return new DashboardSummaryDto()
+        {
+            AllTimeOrders = allOrders,
+            AllTimeRevenue = allRevenue,
+            AllTimeCommission = allCom,
+            AllTimeSalary = allSalary
+        };
+    }
+
+    public async Task<List<TopProductDto>> GetTopProductsAsync(long storeId, int limit = 5, string language = "uz")
+    {
+        if (language != "uz" && language != "ru")
+            throw new ValidationException("uz yoki ru kiriting");
+
+        if (limit <= 0)
+            throw new ValidationException("Limit xato kiritildi");
+
+        var query = _context.Products
+            .Where(x => x.StoreId == storeId)
+            .Include(x => x.OrderItems)
+            .Include(x => x.Translations)
+            .AsSplitQuery().AsNoTracking().AsQueryable();
+
+        var result = await query
+            .Select(p => new TopProductDto
+            {
+                ProductId = p.Id,
+                ProductName = p.Translations
+                    .Where(t => t.Language == language)
+                    .Select(t => t.ProductName)
+                    .FirstOrDefault() ?? p.ProductBrandName,                 // fallback
+                SoldCount = p.OrderItems.Sum(oi => (int?)oi.Quantity) ?? 0,
+                TotalSales = p.OrderItems.Sum(oi => (decimal?)(oi.SalePrice)) ?? 0m
+            })
+            .OrderByDescending(x => x.SoldCount)
+            .ThenByDescending(x => x.TotalSales)
+            .Take(limit)
+            .ToListAsync();
+
+        return result;
+    }
+
+    public async Task<QuickStatsDto> GetQuickStatsAsync(long storeId, DateTime? nowUtc = null)
+    {
+        // Asia/Tashkent (UTC+5) bo'yicha "bugungi kun" chegaralari
+        var nowU = nowUtc ?? DateTime.Now;
+        var nowLocal = nowU.AddHours(5);
+
+        var todayStartLocal = new DateTime(nowLocal.Year, nowLocal.Month, nowLocal.Day, 0, 0, 0);
+        var tomorrowStartLocal = todayStartLocal.AddDays(1);
+
+        var todayStartUtc = DateTime.SpecifyKind(todayStartLocal.AddHours(-5), DateTimeKind.Utc);
+        var tomorrowStartUtc = DateTime.SpecifyKind(tomorrowStartLocal.AddHours(-5), DateTimeKind.Utc);
+
+        // Parallel so'rovlar
+        var todayOrders = await _context.Orders.AsNoTracking()
+            .Where(o => o.OrderDate >= todayStartUtc && o.OrderDate < tomorrowStartUtc && o.StoreId == storeId)
+            .CountAsync();
+
+        var readyProducts = await _context.Orders.AsNoTracking()
+            .Where(o =>o.StoreId == storeId && o.Status == OrderStatus.YetkazilishgaTayyor)
+            .CountAsync();
+
+        var debts = await _context.Orders.AsNoTracking()
+            .Where(o => o.StoreId == storeId && o.RemainingAmount > 0)
+            .CountAsync();
+
+        var inventoryProducts = await _context.Products.AsNoTracking()
+            .Where(x => x.Situation == true && x.StoreId == storeId)
+            .SumAsync(x => x.ProductCount);
+
+        return new QuickStatsDto
+        {
+            TodayOrders = todayOrders,
+            ReadyProducts = readyProducts,
+            Debts = debts,
+            InventoryProducts = inventoryProducts
+        };
+    }
+
+    public async Task<LastActivityDto> GetLastActivityAsync(long storeId, OrderStatus status)
+    {
+        if ((int)status > 5 || (int)status <= 0)
+            throw new ValidationException("Status 1 va 5 dan oralig'ida bo'lishi kerak");
+
+
+        var order = await _context.Orders
+            .Where(o => o.Status == status && o.StoreId == storeId)
+            .OrderByDescending(o => o.OrderDate)
+            .Include(o => o.Customer)
+            .FirstOrDefaultAsync();
+
+       
+
+
+        return new LastActivityDto()
+        {
+            CustomerName = order?.Customer.CustomerName,
+            OrderDate = order?.OrderDate
+
+        };
+    }
+
+    public async Task<List<SellerReportDto>> GetTopSellersAsync(long storeId)
+    {
+        var result = await _context.Orders
+            .Include(o => o.Employee) // sotuvchi ma'lumotlari
+            .Where(o => o.EmployeeId != null && o.StoreId == storeId) // faqat sotuvchili buyurtmalar
+            .GroupBy(o => new
+            {
+                o.Employee.Id,
+                o.Employee.FullName,
+                o.Employee.PhoneNumber,
+                o.Employee.Precent
+            })
+            .Select(g => new SellerReportDto
+            {
+                FullName = g.Key.FullName,
+                PhoneNumber = g.Key.PhoneNumber,
+                OrderCount = g.Count(), // jami buyurtmalar soni
+                TotalRevenue = g.Sum(o => o.TotalAmount),
+                Commission = g.Key.Precent.HasValue
+                    ? g.Sum(o => o.TotalAmount) * (g.Key.Precent. Value / 100)
+                    : 0
+            })
+            .OrderByDescending(x => x.OrderCount) // buyurtma soni bo‘yicha tartiblash
+            .Take(3) // top 3
+            .ToListAsync();
+
+
+
+        return result;
+    }
+}
