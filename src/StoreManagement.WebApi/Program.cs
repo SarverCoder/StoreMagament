@@ -1,3 +1,4 @@
+using Microsoft.Extensions.FileProviders;
 using StoreManagement.Application;
 using StoreManagement.DataAccess;
 using StoreManagement.WebApi.Extensions;
@@ -35,6 +36,13 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+
+app.UseDirectoryBrowser(new DirectoryBrowserOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images")),
+    RequestPath = "/images"
+});
 
 app.UseAuthentication();
 

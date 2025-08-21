@@ -12,8 +12,8 @@ using StoreManagement.DataAccess.Persistence;
 namespace StoreManagement.DataAccess.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20250820124042_UpdateOrderEntity")]
-    partial class UpdateOrderEntity
+    [Migration("20250821135016_InitialMigration")]
+    partial class InitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -173,13 +173,13 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("Precent")
+                    b.Property<decimal?>("Precent")
                         .HasColumnType("numeric");
 
                     b.Property<string>("RefreshToken")
                         .HasColumnType("text");
 
-                    b.Property<decimal>("Salary")
+                    b.Property<decimal?>("Salary")
                         .HasColumnType("numeric");
 
                     b.Property<long>("StoreId")
@@ -448,15 +448,21 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Direction")
+                        .HasColumnType("text");
+
                     b.Property<string>("Email")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<int>("StoreEmployeeCount")
-                        .HasColumnType("integer");
 
                     b.Property<string>("StoreName")
                         .IsRequired()

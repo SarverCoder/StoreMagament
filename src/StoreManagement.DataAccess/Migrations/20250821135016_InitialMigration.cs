@@ -34,7 +34,9 @@ namespace StoreManagement.DataAccess.Migrations
                     Address = table.Column<string>(type: "text", nullable: false),
                     PhoneNumber = table.Column<string>(type: "text", nullable: false),
                     Email = table.Column<string>(type: "text", nullable: true),
-                    StoreEmployeeCount = table.Column<int>(type: "integer", nullable: false),
+                    Direction = table.Column<string>(type: "text", nullable: true),
+                    IsDemo = table.Column<bool>(type: "boolean", nullable: false),
+                    IsBlocked = table.Column<bool>(type: "boolean", nullable: false),
                     CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -103,8 +105,8 @@ namespace StoreManagement.DataAccess.Migrations
                     TokenExpiryTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     DateOfBirth = table.Column<DateOnly>(type: "date", nullable: false),
                     HireDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Salary = table.Column<decimal>(type: "numeric", nullable: false),
-                    Precent = table.Column<decimal>(type: "numeric", nullable: false),
+                    Salary = table.Column<decimal>(type: "numeric", nullable: true),
+                    Precent = table.Column<decimal>(type: "numeric", nullable: true),
                     EmployeeStatus = table.Column<int>(type: "integer", nullable: false),
                     StoreId = table.Column<long>(type: "bigint", nullable: false)
                 },
@@ -131,8 +133,8 @@ namespace StoreManagement.DataAccess.Migrations
                     NaturalPrice = table.Column<decimal>(type: "numeric", nullable: false),
                     ProductBrandName = table.Column<string>(type: "text", nullable: true),
                     Situation = table.Column<bool>(type: "boolean", nullable: false),
-                    CategoryId = table.Column<long>(type: "bigint", nullable: false),
                     StoreId = table.Column<long>(type: "bigint", nullable: true),
+                    CategoryId = table.Column<long>(type: "bigint", nullable: true),
                     CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -143,8 +145,7 @@ namespace StoreManagement.DataAccess.Migrations
                         name: "FK_Products_Categories_CategoryId",
                         column: x => x.CategoryId,
                         principalTable: "Categories",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Products_Stores_StoreId",
                         column: x => x.StoreId,
@@ -163,7 +164,7 @@ namespace StoreManagement.DataAccess.Migrations
                     EmployeeId = table.Column<long>(type: "bigint", nullable: true),
                     StoreId = table.Column<long>(type: "bigint", nullable: true),
                     OrderDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    DeliveryDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ReadyDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     Status = table.Column<int>(type: "integer", nullable: false),
                     AdvancePayment = table.Column<decimal>(type: "numeric", nullable: false),
                     DiscountAmount = table.Column<decimal>(type: "numeric", nullable: false),
@@ -226,7 +227,8 @@ namespace StoreManagement.DataAccess.Migrations
                     ProductId = table.Column<long>(type: "bigint", nullable: false),
                     Language = table.Column<string>(type: "text", nullable: false),
                     ProductName = table.Column<string>(type: "text", nullable: false),
-                    ProductDescription = table.Column<string>(type: "text", nullable: true)
+                    ProductDescription = table.Column<string>(type: "text", nullable: true),
+                    CategoryName = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {

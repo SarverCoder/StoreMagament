@@ -14,8 +14,8 @@ public class Employee : BaseEntity
     public DateTime? TokenExpiryTime { get; set; }
     public DateOnly DateOfBirth { get; set; }
     public DateTime HireDate { get; set; } = DateTime.UtcNow;
-    public decimal Salary { get; set; } 
-    public decimal Precent { get; set; }        
+    public decimal? Salary { get; set; } 
+    public decimal? Precent { get; set; }        
     public EmployeeStatus EmployeeStatus { get; set; }
     public long StoreId { get; set; }
 

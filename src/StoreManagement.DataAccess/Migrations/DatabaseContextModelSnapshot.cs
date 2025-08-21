@@ -170,13 +170,13 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal>("Precent")
+                    b.Property<decimal?>("Precent")
                         .HasColumnType("numeric");
 
                     b.Property<string>("RefreshToken")
                         .HasColumnType("text");
 
-                    b.Property<decimal>("Salary")
+                    b.Property<decimal?>("Salary")
                         .HasColumnType("numeric");
 
                     b.Property<long>("StoreId")
@@ -445,15 +445,21 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Direction")
+                        .HasColumnType("text");
+
                     b.Property<string>("Email")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<int>("StoreEmployeeCount")
-                        .HasColumnType("integer");
 
                     b.Property<string>("StoreName")
                         .IsRequired()
