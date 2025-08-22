@@ -8,7 +8,8 @@ public class StoreProfile : Profile
 {
     public StoreProfile()
     {
-        CreateMap<StoreCreateDto, Store>();
+        CreateMap<StoreCreateDto, Store>()
+            .ForMember(dest => dest.LogoPath, opt => opt.Ignore());
 
         CreateMap<StoreUpdateDto, Store>()
             .ForAllMembers(opt =>

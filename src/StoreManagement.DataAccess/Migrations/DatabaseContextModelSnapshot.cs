@@ -22,45 +22,6 @@ namespace StoreManagement.DataAccess.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("StoreManagement.Domain.Entities.Category", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Categories");
-                });
-
-            modelBuilder.Entity("StoreManagement.Domain.Entities.CategoryTranslation", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<long>("CategoryId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("CategoryName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Language")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CategoryId");
-
-                    b.ToTable("CategoryTranslations");
-                });
-
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.Property<long>("Id")
@@ -359,9 +320,6 @@ namespace StoreManagement.DataAccess.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<long?>("CategoryId")
-                        .HasColumnType("bigint");
-
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -390,8 +348,6 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("CategoryId");
 
                     b.HasIndex("StoreId");
 
@@ -442,6 +398,9 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Color")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -456,6 +415,9 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<bool>("IsDemo")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("LogoPath")
+                        .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -474,17 +436,6 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsUnique();
 
                     b.ToTable("Stores");
-                });
-
-            modelBuilder.Entity("StoreManagement.Domain.Entities.CategoryTranslation", b =>
-                {
-                    b.HasOne("StoreManagement.Domain.Entities.Category", "Category")
-                        .WithMany("Translations")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Category");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
@@ -591,10 +542,6 @@ namespace StoreManagement.DataAccess.Migrations
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Product", b =>
                 {
-                    b.HasOne("StoreManagement.Domain.Entities.Category", null)
-                        .WithMany("Products")
-                        .HasForeignKey("CategoryId");
-
                     b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
                         .WithMany("Products")
                         .HasForeignKey("StoreId")
@@ -612,13 +559,6 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
-                });
-
-            modelBuilder.Entity("StoreManagement.Domain.Entities.Category", b =>
-                {
-                    b.Navigation("Products");
-
-                    b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>

@@ -9,8 +9,6 @@ public class DatabaseContext : DbContext
     public DatabaseContext(DbContextOptions options) : base(options)
     { }
 
-    public DbSet<Category> Categories { get; set; }
-    public DbSet<CategoryTranslation> CategoryTranslations { get; set; }
     public DbSet<Customer> Customers { get; set; }
     public DbSet<Delivery> Deliveries { get; set; }
     public DbSet<Employee> Employees { get; set; }
