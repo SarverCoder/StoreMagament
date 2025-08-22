@@ -13,6 +13,6 @@ public class StoreUpdateDto
     public string? Email { get; set; }
     public string? Color { get; set; }
 
-    public IFormFile LogoPath { get; set; }
+    public IFormFile? LogoPath { get; set; }
         
 }

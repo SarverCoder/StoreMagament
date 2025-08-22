@@ -33,7 +33,7 @@ public class StoresController : ControllerBase
 
         var baseUrl = GetBaseUrl();
 
-        store.LogoPath = $"{baseUrl}/{store.LogoPath}";
+        store.LogoPath = $"{baseUrl}{store.LogoPath}";
         
     }
 
