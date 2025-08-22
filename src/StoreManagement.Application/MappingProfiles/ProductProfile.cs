@@ -10,7 +10,7 @@ public class ProductProfile : Profile
     public ProductProfile()
     {
         CreateMap<ProductCreateDto, Product>()
-            .ForMember(dest => dest.Translations, opt => opt.MapFrom(src => src.Translations))
+            .ForMember(dest => dest.Translations, opt => opt.Ignore())
             .ForMember(dest => dest.Images, opt => opt.Ignore()); // IFormFile uchun upload xizmat qiladi, map qilinmaydi
 
         CreateMap<Product, ProductGetDto>()

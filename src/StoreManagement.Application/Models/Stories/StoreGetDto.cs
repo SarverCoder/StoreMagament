@@ -10,5 +10,9 @@ public class StoreGetDto
     public bool IsDemo { get; set; }
     public bool IsBlocked { get; set; }
     public string? Email { get; set; }
+    public string? LogoPath { get; set; }
+    public string? Color { get; set; }
+
+    public DateTime CreateAt { get; set; } 
 
 }

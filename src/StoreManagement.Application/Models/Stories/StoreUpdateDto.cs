@@ -1,4 +1,6 @@
-﻿namespace StoreManagement.Application.Models.Stories;
+﻿using Microsoft.AspNetCore.Http;
+
+namespace StoreManagement.Application.Models.Stories;
 
 public class StoreUpdateDto
 {
@@ -9,5 +11,8 @@ public class StoreUpdateDto
     public bool IsDemo { get; set; }
     public bool IsBlocked { get; set; }
     public string? Email { get; set; }
-   
+    public string? Color { get; set; }
+
+    public IFormFile LogoPath { get; set; }
+        
 }

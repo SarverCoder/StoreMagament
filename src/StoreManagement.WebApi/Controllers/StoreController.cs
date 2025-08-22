@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using StoreManagement.Application.Models.Products;
 using StoreManagement.Application.Models.Stories;
 using StoreManagement.Application.Services;
 
@@ -9,37 +10,70 @@ namespace StoreManagement.WebApi.Controllers;
 public class StoresController : ControllerBase
 {
     private readonly IStoreService _service;
-
-    public StoresController(IStoreService service)
+    private readonly IHttpContextAccessor _httpContextAccessor;
+    public StoresController(IStoreService service, IHttpContextAccessor httpContextAccessor)
     {
         _service = service;
+        _httpContextAccessor = httpContextAccessor;
+    }
+    private string GetBaseUrl()
+    {
+        var request = _httpContextAccessor.HttpContext?.Request;
+        if (request == null)
+            return string.Empty;
+
+        return $"{request.Scheme}://{request.Host}";
     }
 
+
+    private void SetImagesBaseUrl(StoreGetDto store)
+    {
+        if (store?.LogoPath == null)
+            return;
+
+        var baseUrl = GetBaseUrl();
+
+        store.LogoPath = $"{baseUrl}/{store.LogoPath}";
+        
+    }
+
+    private void SetImagesBaseUrl(IEnumerable<StoreGetDto> stores)
+    {
+        if (stores == null)
+            return;
+
+        foreach (var product in stores)
+            SetImagesBaseUrl(product);
+    }
+
+
+
+
     [HttpGet]
-    [ProducesResponseType(typeof(List<StoreGetDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<List<StoreGetDto>>> GetAll()
     {
         var result = await _service.GetAllAsync();
+        SetImagesBaseUrl(result);
         return Ok(result);
     }
 
-    [HttpGet("{id:long}")]
+    [HttpGet("{id}")]
     public async Task<ActionResult<StoreGetDto>> GetById(long id)
     {
         var result = await _service.GetByIdAsync(id);
+        SetImagesBaseUrl(result);
         return Ok(result);
     }
 
     [HttpPost]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> Create([FromBody] StoreCreateDto dto)
+    public async Task<IActionResult> Create(StoreCreateDto dto)
     {
         var result = await _service.CreateAsync(dto);
         return Ok(result);
     }
 
-    [HttpPut("{id:long}")]
-    public async Task<IActionResult> Update(long id, [FromBody] StoreUpdateDto dto)
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(long id,StoreUpdateDto dto)
     {
         var result = await _service.UpdateAsync(id, dto);
         return Ok(result);

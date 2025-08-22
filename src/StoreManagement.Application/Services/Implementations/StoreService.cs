@@ -12,28 +12,36 @@ public class StoreService : IStoreService
 {
     private readonly DatabaseContext _context;
     private readonly IMapper _mapper;
+    private readonly IImageService _imageService;
 
-    public StoreService(DatabaseContext context, IMapper mapper)
+    public StoreService(
+        DatabaseContext context,
+        IMapper mapper,
+        IImageService imageService)
     {
         _context = context;
         _mapper = mapper;
+        _imageService = imageService;
     }
 
     public async Task<ApiResult<string>> CreateAsync(StoreCreateDto dto)
     {
         if (dto == null)
             throw new ValidationException("Store Model cannot be null");
+
         var entity = _mapper.Map<Store>(dto);
+
+        entity.LogoPath = await _imageService.UploadLogoAsync(dto.LogoPath);
+
         await _context.Stores.AddAsync(entity);
         await _context.SaveChangesAsync();
+
         return ApiResult<string>.Success("Store created successfully");
     }
 
     public async Task<List<StoreGetDto>> GetAllAsync()
     {
         var entities = await _context.Stores
-            // .Include(s => s.Employees)
-            // .Include(s => s.InventoryItems)
             .AsNoTracking()
             .ToListAsync();
 
@@ -43,8 +51,6 @@ public class StoreService : IStoreService
     public async Task<StoreGetDto> GetByIdAsync(long id)
     {
         var entity = await _context.Stores
-            // .Include(s => s.Employees)
-            // .Include(s => s.InventoryItems)
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == id);
 
@@ -61,6 +67,11 @@ public class StoreService : IStoreService
             throw new NotFoundException("Store not found");
 
         _mapper.Map(dto, entity);
+
+        var res = entity.LogoPath != null && await _imageService.DeleteLogoAsync(entity.LogoPath);
+
+        entity.LogoPath = await _imageService.UploadLogoAsync(dto.LogoPath);
+
         await _context.SaveChangesAsync();
         return ApiResult<string>.Success("Store Update successfully");
     }
@@ -73,6 +84,7 @@ public class StoreService : IStoreService
 
         _context.Stores.Remove(entity);
         await _context.SaveChangesAsync();
+
         return ApiResult<string>.Success("Store Delete successfully");
     }
 }
