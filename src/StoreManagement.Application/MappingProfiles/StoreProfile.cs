@@ -12,8 +12,7 @@ public class StoreProfile : Profile
             .ForMember(dest => dest.LogoPath, opt => opt.Ignore());
 
         CreateMap<StoreUpdateDto, Store>()
-            .ForAllMembers(opt =>
-                opt.Condition((src, dest, srcMember) => srcMember != null));
+            .ForMember(dest => dest.LogoPath, src => src.Ignore());
 
         CreateMap<Store, StoreGetDto>();
        
