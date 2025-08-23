@@ -8,7 +8,7 @@ public class DatabaseContext : DbContext
 {
     public DatabaseContext(DbContextOptions options) : base(options)
     {
-        Database.Migrate();
+       
     }
 
     public DbSet<Customer> Customers { get; set; }
