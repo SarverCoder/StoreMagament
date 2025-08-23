@@ -21,5 +21,6 @@ public class Employee : BaseEntity
 
     public Store Store { get; set; }
     public ICollection<Order> Orders { get; set; }
+    public ICollection<Feedback> Feedbacks { get; set; }
 }
 
