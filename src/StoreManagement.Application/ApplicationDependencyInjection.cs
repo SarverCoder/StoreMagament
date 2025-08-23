@@ -35,6 +35,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IFeedbackService, FeedbackService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {

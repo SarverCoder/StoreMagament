@@ -160,6 +160,34 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Employees");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Feedback", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("EmployeeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("Feedbacks");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Image", b =>
                 {
                     b.Property<long>("Id")
@@ -477,6 +505,17 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Store");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Feedback", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Employee", "Employee")
+                        .WithMany("Feedbacks")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Image", b =>
                 {
                     b.HasOne("StoreManagement.Domain.Entities.Product", null)
@@ -568,6 +607,8 @@ namespace StoreManagement.DataAccess.Migrations
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Employee", b =>
                 {
+                    b.Navigation("Feedbacks");
+
                     b.Navigation("Orders");
                 });
 
