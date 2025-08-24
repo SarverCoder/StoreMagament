@@ -22,6 +22,7 @@ public class DatabaseContext : DbContext
     public DbSet<ProductTranslation> ProductTranslations { get; set; }
     public DbSet<Store> Stores { get; set; }
     public DbSet<Feedback> Feedbacks { get; set; }
+    public DbSet<DemoRequest> DemoRequests { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
