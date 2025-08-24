@@ -1,5 +1,6 @@
 using Microsoft.Extensions.FileProviders;
 using StoreManagement.Application;
+using StoreManagement.Application.Hubs;
 using StoreManagement.DataAccess;
 using StoreManagement.WebApi.Extensions;
 using StoreManagement.WebApi.Middlewares;
@@ -37,6 +38,8 @@ app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 
+app.UseCors("AllowSpecificOrigin");
+
 app.UseDirectoryBrowser(new DirectoryBrowserOptions
 {
     FileProvider = new PhysicalFileProvider(
@@ -47,6 +50,8 @@ app.UseDirectoryBrowser(new DirectoryBrowserOptions
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.MapHub<NotificationHub>("/notificationHub");
 
 app.MapControllers();
 

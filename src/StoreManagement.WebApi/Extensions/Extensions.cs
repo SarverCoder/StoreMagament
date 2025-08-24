@@ -16,6 +16,10 @@ public static class Extensions
 
         services.AddSwaggerConfigurations();
 
+        services.AddCrossOriginResource();
+        
+        services.AddSignalR();
+
         return services;
     }
 
@@ -84,6 +88,19 @@ public static class Extensions
                     new string[]{}
                 }
             });
+        });
+    }
+
+    public static void AddCrossOriginResource(this IServiceCollection services)
+    {
+        services.AddCors(options =>
+        {
+            options.AddPolicy("AllowSpecificOrigin",
+                builder => builder
+                   // .WithOrigins("http://localhost:3000", "https://yourdomain.com") // Frontend URL
+                    .AllowAnyMethod()
+                    .AllowAnyHeader()
+                    .AllowCredentials());
         });
     }
 
