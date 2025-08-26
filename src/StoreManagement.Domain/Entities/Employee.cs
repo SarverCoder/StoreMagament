@@ -17,10 +17,13 @@ public class Employee : BaseEntity
     public decimal? Salary { get; set; } 
     public decimal? Precent { get; set; }        
     public EmployeeStatus EmployeeStatus { get; set; }
+    public bool IsGlobalAdmin { get; set; } 
     public long StoreId { get; set; }
-
     public Store Store { get; set; }
-    public ICollection<Order> Orders { get; set; }
-    public ICollection<Feedback> Feedbacks { get; set; }
+
+
+    public ICollection<Store> OwnerStores { get; set; } = new List<Store>();
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
+    public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
 }
 
