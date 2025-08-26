@@ -17,5 +17,10 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .WithMany(s => s.Employees)
             .HasForeignKey(e => e.StoreId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(e => e.OwnerStores)
+            .WithOne(s => s.Owner)
+            .HasForeignKey(s => s.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

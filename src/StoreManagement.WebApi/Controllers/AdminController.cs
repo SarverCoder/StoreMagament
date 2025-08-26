@@ -1,0 +1,47 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using StoreManagement.Application.Models.Admins;
+using StoreManagement.Application.Services;
+
+namespace StoreManagement.WebApi.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class AdminController : ControllerBase
+{
+    private readonly IAdminService _adminService;
+
+    public AdminController(IAdminService adminService)
+    {
+        _adminService = adminService;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateAdmin(CreateAdminDto dto)
+    {
+        return Ok(await _adminService.CreateAdminAsync(dto));
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetAdminById(long id)
+    {
+        return Ok(await _adminService.GetAdminById(id));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAdmins()
+    {
+        return Ok(await _adminService.GetAllAdminsAsync());
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateAdmin(long id, UpdateAdminDto dto)
+    {
+        return Ok(await _adminService.UpdateAdminAsync(id, dto));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteAdmin(long id)
+    {
+        return Ok(await _adminService.DeleteAdminAsync(id));
+    }
+}

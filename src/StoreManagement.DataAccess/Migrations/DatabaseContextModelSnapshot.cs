@@ -22,6 +22,51 @@ namespace StoreManagement.DataAccess.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Admin", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AdminRole")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PasswordSalt")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Admins");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.Property<long>("Id")
@@ -98,6 +143,44 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Deliveries");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.DemoRequest", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DemoStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DemoRequests");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Employee", b =>
                 {
                     b.Property<long>("Id")
@@ -118,6 +201,9 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<DateTime>("HireDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsGlobalAdmin")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -426,6 +512,12 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<long?>("AdminId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("BaseStoreId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Color")
                         .HasColumnType("text");
 
@@ -441,11 +533,17 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<bool>("IsBlocked")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsBranch")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsDemo")
                         .HasColumnType("boolean");
 
                     b.Property<string>("LogoPath")
                         .HasColumnType("text");
+
+                    b.Property<long?>("OwnerId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -459,6 +557,12 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AdminId");
+
+                    b.HasIndex("BaseStoreId");
+
+                    b.HasIndex("OwnerId");
 
                     b.HasIndex("PhoneNumber")
                         .IsUnique();
@@ -600,6 +704,34 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Store", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Admin", "Admin")
+                        .WithMany("Stores")
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "BaseStore")
+                        .WithMany()
+                        .HasForeignKey("BaseStoreId");
+
+                    b.HasOne("StoreManagement.Domain.Entities.Employee", "Owner")
+                        .WithMany("OwnerStores")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Admin");
+
+                    b.Navigation("BaseStore");
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Admin", b =>
+                {
+                    b.Navigation("Stores");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Orders");
@@ -610,6 +742,8 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Feedbacks");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("OwnerStores");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Order", b =>

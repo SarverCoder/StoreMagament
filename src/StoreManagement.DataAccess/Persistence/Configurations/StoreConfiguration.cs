@@ -11,5 +11,10 @@ public class StoreConfiguration : IEntityTypeConfiguration<Store>
         builder.HasIndex(x => x.PhoneNumber)
           .IsUnique();
 
+        builder.HasOne(x => x.Admin)
+            .WithMany(x => x.Stores)
+            .HasForeignKey(x => x.AdminId)
+            .OnDelete(DeleteBehavior.SetNull);
+
     }
 }

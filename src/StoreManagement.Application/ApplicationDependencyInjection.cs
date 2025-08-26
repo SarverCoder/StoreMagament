@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.Design.Serialization;
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StoreManagement.Application.Helpers.GenerateJwt;
@@ -39,6 +38,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IFeedbackService, FeedbackService>();
         services.AddScoped<IDemoRequestService, DemoRequestService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IAdminService, AdminService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {
