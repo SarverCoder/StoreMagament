@@ -15,7 +15,6 @@ public class StoreGetDto
     public string? Color { get; set; }
     public long? AdminId { get; set; }
     public long? BaseStoreId { get; set; }
-    public long? OwnerId { get; set; }
 
     public DateTime CreateAt { get; set; } 
 
