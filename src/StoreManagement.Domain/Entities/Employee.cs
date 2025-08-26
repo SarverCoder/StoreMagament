@@ -22,7 +22,6 @@ public class Employee : BaseEntity
     public Store Store { get; set; }
 
 
-    public ICollection<Store> OwnerStores { get; set; } = new List<Store>();
     public ICollection<Order> Orders { get; set; } = new List<Order>();
     public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
 }

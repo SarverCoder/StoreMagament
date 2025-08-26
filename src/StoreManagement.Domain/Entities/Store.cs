@@ -14,9 +14,6 @@ public class Store : Auditable
     public long? BaseStoreId { get; set; }
     public Store? BaseStore { get; set; }
 
-    public long? OwnerId { get; set; }
-    public Employee? Owner { get; set; }
-
     public string? LogoPath { get; set; }
     public string? Color { get; set; }
 
