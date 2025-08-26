@@ -12,8 +12,8 @@ using StoreManagement.DataAccess.Persistence;
 namespace StoreManagement.DataAccess.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20250825081302_AddedAdminEntity")]
-    partial class AddedAdminEntity
+    [Migration("20250826054508_InitialMigaration")]
+    partial class InitialMigaration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -204,6 +204,9 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<DateTime>("HireDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsGlobalAdmin")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -515,6 +518,9 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<long?>("AdminId")
                         .HasColumnType("bigint");
 
+                    b.Property<long?>("BaseStoreId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Color")
                         .HasColumnType("text");
 
@@ -530,11 +536,17 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<bool>("IsBlocked")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsBranch")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsDemo")
                         .HasColumnType("boolean");
 
                     b.Property<string>("LogoPath")
                         .HasColumnType("text");
+
+                    b.Property<long?>("OwnerId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -550,6 +562,10 @@ namespace StoreManagement.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AdminId");
+
+                    b.HasIndex("BaseStoreId");
+
+                    b.HasIndex("OwnerId");
 
                     b.HasIndex("PhoneNumber")
                         .IsUnique();
@@ -698,7 +714,20 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasForeignKey("AdminId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "BaseStore")
+                        .WithMany()
+                        .HasForeignKey("BaseStoreId");
+
+                    b.HasOne("StoreManagement.Domain.Entities.Employee", "Owner")
+                        .WithMany("OwnerStores")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Admin");
+
+                    b.Navigation("BaseStore");
+
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Admin", b =>
@@ -716,6 +745,8 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Feedbacks");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("OwnerStores");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Order", b =>
