@@ -49,7 +49,8 @@ public class EmployeeService : IEmployeeService
             Salary = model.Salary,
             Precent = model.Precent,
             EmployeeStatus = model.EmployeeStatus,
-            StoreId = model.StoreId
+            StoreId = model.StoreId,
+            IsGlobalAdmin = model.IsGlobalAdmin
         };
 
         await _context.Employees.AddAsync(employee);

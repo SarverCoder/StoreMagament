@@ -13,5 +13,6 @@ public class EmployeeDto
     public DateOnly DateOfBirth { get; set; }
     public DateTime HireDate { get; set; } 
     public EmployeeStatus EmployeeStatus { get; set; }
+    public bool IsGlobalAdmin { get; set; }
     public long StoreId { get; set; }
 }

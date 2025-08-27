@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using StoreManagement.Application.Models.Products;
 using StoreManagement.Application.Models.Stories;
 using StoreManagement.Application.Services;
 

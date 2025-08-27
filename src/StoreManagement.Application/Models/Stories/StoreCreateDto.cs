@@ -10,7 +10,6 @@ public class StoreCreateDto
     public string? Direction { get; set; }
     public bool IsBranch { get; set; }
     public long? BaseStoreId { get; set; }
-    public long? OwnerId { get; set; }
     public bool IsDemo { get; set; }
     public bool IsBlocked { get; set; }
     public string? Email { get; set; }

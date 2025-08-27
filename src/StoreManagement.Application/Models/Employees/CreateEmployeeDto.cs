@@ -12,5 +12,6 @@ public class CreateEmployeeDto
     public DateOnly DateOfBirth { get; set; }
     public decimal Precent { get; set; }
     public EmployeeStatus EmployeeStatus { get; set; }
+    public bool IsGlobalAdmin { get; set; }
     public long StoreId { get; set; }
 }
