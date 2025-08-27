@@ -12,8 +12,8 @@ using StoreManagement.DataAccess.Persistence;
 namespace StoreManagement.DataAccess.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20250826103152_AddedTariffPlan")]
-    partial class AddedTariffPlan
+    [Migration("20250827055844_InitialMigration")]
+    partial class InitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -518,6 +518,9 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<long?>("AdminId")
                         .HasColumnType("bigint");
 
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric");
+
                     b.Property<long?>("BaseStoreId")
                         .HasColumnType("bigint");
 
@@ -526,6 +529,9 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("CurrentTariffId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Direction")
                         .HasColumnType("text");
@@ -549,9 +555,18 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("RemainingFreeSms")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RemainingPaidSms")
+                        .HasColumnType("integer");
+
                     b.Property<string>("StoreName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("TariffEndDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
@@ -561,6 +576,8 @@ namespace StoreManagement.DataAccess.Migrations
                     b.HasIndex("AdminId");
 
                     b.HasIndex("BaseStoreId");
+
+                    b.HasIndex("CurrentTariffId");
 
                     b.HasIndex("PhoneNumber")
                         .IsUnique();
@@ -580,7 +597,6 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("DurationDate")
@@ -752,9 +768,15 @@ namespace StoreManagement.DataAccess.Migrations
                         .WithMany()
                         .HasForeignKey("BaseStoreId");
 
+                    b.HasOne("StoreManagement.Domain.Entities.Tariff", "CurrentTariff")
+                        .WithMany()
+                        .HasForeignKey("CurrentTariffId");
+
                     b.Navigation("Admin");
 
                     b.Navigation("BaseStore");
+
+                    b.Navigation("CurrentTariff");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Admin", b =>
