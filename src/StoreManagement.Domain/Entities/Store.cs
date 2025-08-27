@@ -23,7 +23,17 @@ public class Store : Auditable
     public long? AdminId { get; set; }
     public Admin? Admin { get; set; }
 
-        
+
+    // Yangi balans va tarif xususiyatlari
+    public decimal Balance { get; set; } = 0;  // Do'kon balansi
+    public int RemainingFreeSms { get; set; } = 0; // Tarif bilan kelgan bepul SMS lar
+    public int RemainingPaidSms { get; set; } = 0; // Alohida sotib olingan SMS lar
+    public DateTime? TariffEndDate { get; set; } // Joriy tarif amal qilish muddati
+    public long? CurrentTariffId { get; set; } // Joriy tarif ID si
+    public Tariff? CurrentTariff { get; set; } // Joriy tarif
+
+
+
     public ICollection<Order> Orders { get; set; }  
     public ICollection<Customer> Customers { get; set; }    
     public ICollection<Product> Products { get; set; }      
