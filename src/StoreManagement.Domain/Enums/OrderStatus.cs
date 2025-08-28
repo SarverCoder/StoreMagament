@@ -6,5 +6,6 @@ public enum OrderStatus
     Jarayonda = 2,
     YetkazilishgaTayyor = 3,
     Yetkazilmoqda = 4,
-    Topshirildi = 5
+    Topshirildi = 5,
+    BekorQilindi
 }

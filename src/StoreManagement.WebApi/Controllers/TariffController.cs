@@ -15,6 +15,25 @@ public class TariffController : ControllerBase
         _tariffService = tariffService;
     }
 
+
+    [HttpPost("assign-tariff")]
+    public async Task<IActionResult> AssignTariff(long storeId, long tariffId)
+    {
+        return Ok(await _tariffService.AssignTariffAsync(storeId, tariffId));
+    }
+
+    [HttpGet("current-tariff")]
+    public async Task<IActionResult> CurrentTariff(long storeId)
+    {
+        return Ok(await _tariffService.GetCurrentTariffAsync(storeId));
+    }
+
+    [HttpGet("tariff-history")]
+    public async Task<IActionResult> TariffHistory(long storeId)
+    {
+        return Ok(await _tariffService.GetTariffHistoryAsync(storeId));
+    }
+
     [HttpPost]
     public async Task<IActionResult> CreateTariff(CreateTariffDto dto)
     {

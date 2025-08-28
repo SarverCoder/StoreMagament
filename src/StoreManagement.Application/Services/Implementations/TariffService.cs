@@ -20,6 +20,92 @@ public class TariffService : ITariffService
     }
 
 
+    public async Task<ApiResult<string>> AssignTariffAsync(long storeId, long tariffId)
+    {
+        var store = await _context.Stores.FindAsync(storeId);
+        var tariff = await _context.Tariffs.FindAsync(tariffId);
+
+        if (store == null || tariff == null)
+            throw new NotFoundException("Store yoki Tariff topilmadi");
+
+        if (store.Balance < tariff.Price)
+            throw new ValidationException("Balansda mablag' yetarli emas");
+
+        // oldingi aktiv tarifni tugatish
+        var activeTariff = _context.StoreTariffs
+            .FirstOrDefault(x => x.StoreId == storeId && x.IsActive);
+
+        if (activeTariff != null)
+        {
+            activeTariff.IsActive = false;
+            activeTariff.EndDate = DateTime.UtcNow;
+        }
+
+        // balansdan yechib olish
+        store.Balance -= tariff.Price;
+        store.IsBlocked = false;
+
+        // yangi tarif tarixini yozish
+        var newHistory = new StoreTariff
+        {
+            StoreId = storeId,
+            TariffId = tariffId,
+            StartDate = DateTime.UtcNow,
+            EndDate = DateTime.UtcNow.AddDays(tariff.DurationDate),
+            IsActive = true,
+            PaidAmount = tariff.Price
+        };
+
+        await _context.StoreTariffs.AddAsync(newHistory);
+
+        // SMS balansini yangilash
+        store.RemainingFreeSms = tariff.IncludeSmsCount;
+
+        await _context.SaveChangesAsync();
+
+        return ApiResult<string>.Success("Tariff olindi");
+    }
+
+    public async Task<CurrentTariffDto?> GetCurrentTariffAsync(long storeId)
+    {
+        var history = await _context.StoreTariffs
+            .Where(x => x.StoreId == storeId && x.IsActive)
+            .Include(x => x.Tariff)
+            .FirstOrDefaultAsync();
+
+        if (history == null)
+            return null;
+
+        return new CurrentTariffDto
+        {
+            TariffId = history.TariffId,
+            Name = history.Tariff.Name,
+            Price = history.Tariff.Price,
+            DurationDate = history.Tariff.DurationDate,
+            StartDate = history.StartDate,
+            EndDate = history.EndDate
+        };
+    }
+
+    public async Task<List<TariffHistoryDto>> GetTariffHistoryAsync(long storeId)
+    {
+        var histories = await _context.StoreTariffs
+            .Where(x => x.StoreId == storeId)
+            .Include(x => x.Tariff)
+            .OrderByDescending(x => x.StartDate)
+            .ToListAsync();
+
+        return histories.Select(h => new TariffHistoryDto
+        {
+            TariffId = h.TariffId,
+            TariffName = h.Tariff.Name,
+            PaidAmount = h.PaidAmount,
+            StartDate = h.StartDate,
+            EndDate = h.EndDate,
+            IsActive = h.IsActive
+        }).ToList();
+    }
+
     public async Task<ApiResult<string>> CreateTariffAsync(CreateTariffDto dto)
     {
         var tariff = _mapper.Map<Tariff>(dto);

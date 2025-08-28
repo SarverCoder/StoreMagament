@@ -24,7 +24,8 @@ public class DatabaseContext : DbContext
     public DbSet<Feedback> Feedbacks { get; set; }
     public DbSet<DemoRequest> DemoRequests { get; set; }
     public DbSet<Admin> Admins { get; set; }
-    public DbSet<Tariff> Tariffs { get; set; }  
+    public DbSet<Tariff> Tariffs { get; set; }
+    public DbSet<StoreTariff> StoreTariffs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

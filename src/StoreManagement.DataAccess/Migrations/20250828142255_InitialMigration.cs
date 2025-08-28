@@ -93,8 +93,6 @@ namespace StoreManagement.DataAccess.Migrations
                     Balance = table.Column<decimal>(type: "numeric", nullable: false),
                     RemainingFreeSms = table.Column<int>(type: "integer", nullable: false),
                     RemainingPaidSms = table.Column<int>(type: "integer", nullable: false),
-                    TariffEndDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    CurrentTariffId = table.Column<long>(type: "bigint", nullable: true),
                     CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -111,11 +109,6 @@ namespace StoreManagement.DataAccess.Migrations
                         name: "FK_Stores_Stores_BaseStoreId",
                         column: x => x.BaseStoreId,
                         principalTable: "Stores",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Stores_Tariffs_CurrentTariffId",
-                        column: x => x.CurrentTariffId,
-                        principalTable: "Tariffs",
                         principalColumn: "Id");
                 });
 
@@ -203,6 +196,38 @@ namespace StoreManagement.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "StoreTariffs",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    StoreId = table.Column<long>(type: "bigint", nullable: false),
+                    TariffId = table.Column<long>(type: "bigint", nullable: false),
+                    StartDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    EndDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    PaidAmount = table.Column<decimal>(type: "numeric", nullable: false),
+                    CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StoreTariffs", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StoreTariffs_Stores_StoreId",
+                        column: x => x.StoreId,
+                        principalTable: "Stores",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_StoreTariffs_Tariffs_TariffId",
+                        column: x => x.TariffId,
+                        principalTable: "Tariffs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Feedbacks",
                 columns: table => new
                 {
@@ -242,7 +267,8 @@ namespace StoreManagement.DataAccess.Migrations
                     OriginalAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     RemainingAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     ReminingDate = table.Column<int>(type: "integer", nullable: false),
-                    Notes = table.Column<string>(type: "text", nullable: false)
+                    Notes = table.Column<string>(type: "text", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -482,15 +508,20 @@ namespace StoreManagement.DataAccess.Migrations
                 column: "BaseStoreId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Stores_CurrentTariffId",
-                table: "Stores",
-                column: "CurrentTariffId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Stores_PhoneNumber",
                 table: "Stores",
                 column: "PhoneNumber",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StoreTariffs_StoreId",
+                table: "StoreTariffs",
+                column: "StoreId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StoreTariffs_TariffId",
+                table: "StoreTariffs",
+                column: "TariffId");
         }
 
         /// <inheritdoc />
@@ -518,10 +549,16 @@ namespace StoreManagement.DataAccess.Migrations
                 name: "ProductTranslations");
 
             migrationBuilder.DropTable(
+                name: "StoreTariffs");
+
+            migrationBuilder.DropTable(
                 name: "Orders");
 
             migrationBuilder.DropTable(
                 name: "Products");
+
+            migrationBuilder.DropTable(
+                name: "Tariffs");
 
             migrationBuilder.DropTable(
                 name: "Customers");
@@ -534,9 +571,6 @@ namespace StoreManagement.DataAccess.Migrations
 
             migrationBuilder.DropTable(
                 name: "Admins");
-
-            migrationBuilder.DropTable(
-                name: "Tariffs");
         }
     }
 }
