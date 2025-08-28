@@ -320,6 +320,9 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<long?>("EmployeeId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Notes")
                         .IsRequired()
                         .HasColumnType("text");
@@ -527,9 +530,6 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<long?>("CurrentTariffId")
-                        .HasColumnType("bigint");
-
                     b.Property<string>("Direction")
                         .HasColumnType("text");
 
@@ -562,9 +562,6 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("TariffEndDate")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<DateTime?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -574,12 +571,51 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.HasIndex("BaseStoreId");
 
-                    b.HasIndex("CurrentTariffId");
-
                     b.HasIndex("PhoneNumber")
                         .IsUnique();
 
                     b.ToTable("Stores");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.StoreTariff", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TariffId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId");
+
+                    b.HasIndex("TariffId");
+
+                    b.ToTable("StoreTariffs");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Tariff", b =>
@@ -765,15 +801,28 @@ namespace StoreManagement.DataAccess.Migrations
                         .WithMany()
                         .HasForeignKey("BaseStoreId");
 
-                    b.HasOne("StoreManagement.Domain.Entities.Tariff", "CurrentTariff")
-                        .WithMany()
-                        .HasForeignKey("CurrentTariffId");
-
                     b.Navigation("Admin");
 
                     b.Navigation("BaseStore");
+                });
 
-                    b.Navigation("CurrentTariff");
+            modelBuilder.Entity("StoreManagement.Domain.Entities.StoreTariff", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany("StoreTariffs")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StoreManagement.Domain.Entities.Tariff", "Tariff")
+                        .WithMany("StoreTariffs")
+                        .HasForeignKey("TariffId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+
+                    b.Navigation("Tariff");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Admin", b =>
@@ -818,6 +867,13 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Orders");
 
                     b.Navigation("Products");
+
+                    b.Navigation("StoreTariffs");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Tariff", b =>
+                {
+                    b.Navigation("StoreTariffs");
                 });
 #pragma warning restore 612, 618
         }

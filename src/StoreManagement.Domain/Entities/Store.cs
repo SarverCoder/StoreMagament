@@ -28,14 +28,11 @@ public class Store : Auditable
     public decimal Balance { get; set; } = 0;  // Do'kon balansi
     public int RemainingFreeSms { get; set; } = 0; // Tarif bilan kelgan bepul SMS lar
     public int RemainingPaidSms { get; set; } = 0; // Alohida sotib olingan SMS lar
-    public DateTime? TariffEndDate { get; set; } // Joriy tarif amal qilish muddati
-    public long? CurrentTariffId { get; set; } // Joriy tarif ID si
-    public Tariff? CurrentTariff { get; set; } // Joriy tarif
 
 
-
-    public ICollection<Order> Orders { get; set; }  
-    public ICollection<Customer> Customers { get; set; }    
-    public ICollection<Product> Products { get; set; }      
-    public ICollection<Employee> Employees { get; set; }
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
+    public ICollection<Customer> Customers { get; set; } = new List<Customer>();
+    public ICollection<Product> Products { get; set; } = new List<Product>();  
+    public ICollection<Employee> Employees { get; set; } = new List<Employee>();
+    public ICollection<StoreTariff> StoreTariffs { get; set; } = new List<StoreTariff>();
 }

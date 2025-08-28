@@ -11,5 +11,8 @@ public class TariffProfile : Profile
         CreateMap<CreateTariffDto, Tariff>();
         CreateMap<Tariff, TariffDto>();
         CreateMap<UpdateTariffDto, Tariff>();
+
+        CreateMap<StoreTariff, CurrentTariffDto>();
+        CreateMap<StoreTariff, TariffHistoryDto>();
     }
 }

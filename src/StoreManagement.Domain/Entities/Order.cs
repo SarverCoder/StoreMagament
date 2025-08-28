@@ -28,6 +28,7 @@ public class Order : BaseEntity
 
     public int ReminingDate { get; set; }
     public string Notes { get; set; }
+    public bool IsDeleted { get; set; }
 
     public ICollection<Payment> Payments { get; set; }
     public ICollection<OrderItem> OrderItems { get; set; }

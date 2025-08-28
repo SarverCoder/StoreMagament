@@ -10,4 +10,6 @@ public class Tariff : Auditable
     public int DurationDate { get; set; }
     public int IncludeSmsCount { get; set; }
     public bool IsActive { get; set; } = true;
+
+    public ICollection<StoreTariff> StoreTariffs { get; set; } = new List<StoreTariff>();
 }
