@@ -53,6 +53,8 @@ app.UseAuthorization();
 
 app.MapHub<NotificationHub>("/notificationHub");
 
+app.MapHub<TicketHub>("/ticketHub");
+
 app.MapControllers();
 
 app.Run();

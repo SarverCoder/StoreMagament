@@ -118,7 +118,7 @@ public class TariffService : ITariffService
 
     public async Task<List<TariffDto>> GetTariffListAsync()
     {
-        var tariff = await _context.Tariffs.ToListAsync();
+        var tariff = await _context.Tariffs.Include(x =>x.StoreTariffs).ToListAsync();
 
         var res = _mapper.Map<List<TariffDto>>(tariff);
 
@@ -127,7 +127,7 @@ public class TariffService : ITariffService
 
     public async Task<TariffDto> GetTariffByIdAsync(long id)
     {
-        var tariff = await _context.Tariffs.FirstOrDefaultAsync(x => x.Id == id);
+        var tariff = await _context.Tariffs.Include(x => x.StoreTariffs).FirstOrDefaultAsync(x => x.Id == id);
 
         if (tariff is null)
         {

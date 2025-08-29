@@ -8,5 +8,6 @@ public class TariffDto
     public decimal Price { get; set; }
     public int DurationDate { get; set; }
     public int IncludeSmsCount { get; set; }
+    public int BuyCount { get; set; }   
     public bool IsActive { get; set; }  
 }

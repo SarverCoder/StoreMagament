@@ -11,7 +11,6 @@ public class CreateEmployeeDto
     public decimal Salary { get; set; }
     public DateOnly DateOfBirth { get; set; }
     public decimal Precent { get; set; }
-    public EmployeeStatus EmployeeStatus { get; set; }
-    public bool IsGlobalAdmin { get; set; }
+    public EmployeeRole EmployeeRole { get; set; }
     public long StoreId { get; set; }
-}
+}   

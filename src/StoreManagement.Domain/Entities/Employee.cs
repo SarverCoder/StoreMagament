@@ -16,13 +16,13 @@ public class Employee : BaseEntity
     public DateTime HireDate { get; set; } = DateTime.UtcNow;
     public decimal? Salary { get; set; } 
     public decimal? Precent { get; set; }        
-    public EmployeeStatus EmployeeStatus { get; set; }
-    public bool IsGlobalAdmin { get; set; } 
+    public EmployeeRole EmployeeRole { get; set; }
+    public bool IsGlobalAdmin { get; set; } = false;
     public long StoreId { get; set; }
     public Store Store { get; set; }
 
 
     public ICollection<Order> Orders { get; set; } = new List<Order>();
-    public ICollection<Feedback> Feedbacks { get; set; } = new List<Feedback>();
+    public ICollection<Ticket> Feedbacks { get; set; } = new List<Ticket>();
 }
 

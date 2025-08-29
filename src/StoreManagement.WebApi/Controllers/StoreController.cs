@@ -79,10 +79,24 @@ public class StoresController : ControllerBase
     }
 
 
-    [HttpDelete("{id:long}")]
+    [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(long id)
     {
         var result = await _service.DeleteAsync(id);
         return Ok(result);
+    }
+
+    [HttpPatch("{storeId}")]
+    public async Task<IActionResult> UploadLogo(long storeId, IFormFile logo)
+    {
+        var result = await _service.UploadLogoAsync(storeId, logo);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest();
+        }
+
+        return Ok(result);
+
     }
 }

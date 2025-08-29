@@ -1,4 +1,6 @@
 ﻿using AutoMapper;
+using IdentityModel;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Stories;
@@ -31,7 +33,10 @@ public class StoreService : IStoreService
 
         var entity = _mapper.Map<Store>(dto);
 
-        entity.LogoPath = await _imageService.UploadLogoAsync(dto.LogoPath);
+        if (dto.LogoPath != null)
+        {
+            entity.LogoPath = await _imageService.UploadLogoAsync(dto.LogoPath);
+        }
 
         await _context.Stores.AddAsync(entity);
         await _context.SaveChangesAsync();
@@ -86,5 +91,23 @@ public class StoreService : IStoreService
         await _context.SaveChangesAsync();
 
         return ApiResult<string>.Success("Store Delete successfully");
+    }
+
+    public async Task<ApiResult<string>> UploadLogoAsync(long id, IFormFile logo)
+    {
+        var store = await _context.Stores.FirstOrDefaultAsync(x => x.Id == id);
+
+        if (store is null)
+        {
+            throw new NotFoundException($"Store not found id : {id}");
+        }
+
+        var res = store.LogoPath != null && await _imageService.DeleteLogoAsync(store.LogoPath);
+
+        store.LogoPath = await _imageService.UploadLogoAsync(logo);
+
+        await _context.SaveChangesAsync();
+
+        return ApiResult<string>.Success("Logo successfully uploaded");
     }
 }

@@ -12,7 +12,7 @@ using StoreManagement.DataAccess.Persistence;
 namespace StoreManagement.DataAccess.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20250828142255_InitialMigration")]
+    [Migration("20250829100044_InitialMigration")]
     partial class InitialMigration
     {
         /// <inheritdoc />
@@ -247,34 +247,6 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsUnique();
 
                     b.ToTable("Employees");
-                });
-
-            modelBuilder.Entity("StoreManagement.Domain.Entities.Feedback", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime>("CreateAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("EmployeeId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Message")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("UpdateAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EmployeeId");
-
-                    b.ToTable("Feedbacks");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Image", b =>
@@ -536,9 +508,6 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<string>("Direction")
                         .HasColumnType("text");
 
-                    b.Property<string>("Email")
-                        .HasColumnType("text");
-
                     b.Property<bool>("IsBlocked")
                         .HasColumnType("boolean");
 
@@ -552,7 +521,6 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("RemainingFreeSms")
@@ -659,6 +627,92 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Tariffs");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Ticket", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("AssignedToId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("EmployeeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ServiceType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedToId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("Tickets");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.TicketMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsFromStore")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("TicketId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TicketId");
+
+                    b.ToTable("TicketMessages");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
@@ -696,17 +750,6 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Store");
-                });
-
-            modelBuilder.Entity("StoreManagement.Domain.Entities.Feedback", b =>
-                {
-                    b.HasOne("StoreManagement.Domain.Entities.Employee", "Employee")
-                        .WithMany("Feedbacks")
-                        .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Image", b =>
@@ -828,6 +871,38 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Tariff");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Ticket", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Admin", "AssignedTo")
+                        .WithMany()
+                        .HasForeignKey("AssignedToId");
+
+                    b.HasOne("StoreManagement.Domain.Entities.Employee", null)
+                        .WithMany("Feedbacks")
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany("Tickets")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssignedTo");
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.TicketMessage", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Ticket", "Ticket")
+                        .WithMany("Messages")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ticket");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Admin", b =>
                 {
                     b.Navigation("Stores");
@@ -872,11 +947,18 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Products");
 
                     b.Navigation("StoreTariffs");
+
+                    b.Navigation("Tickets");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Tariff", b =>
                 {
                     b.Navigation("StoreTariffs");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Ticket", b =>
+                {
+                    b.Navigation("Messages");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,4 +1,5 @@
-﻿using StoreManagement.Application.Models;
+﻿using Microsoft.AspNetCore.Http;
+using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Stories;
 
 namespace StoreManagement.Application.Services;
@@ -10,4 +11,5 @@ public interface IStoreService
     Task<StoreGetDto> GetByIdAsync(long id);
     Task<ApiResult<string>> UpdateAsync(long id, StoreUpdateDto dto);
     Task<ApiResult<string>> DeleteAsync(long id);
+    Task<ApiResult<string>> UploadLogoAsync(long id, IFormFile logo);
 }

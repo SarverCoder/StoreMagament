@@ -22,7 +22,6 @@
 
 	<ItemGroup>
 	  <Folder Include="Models\Images\" />
-	  <Folder Include="Models\Feedbacks\" />
 	  <Folder Include="Models\Reports\" />
 	  <Folder Include="Options\" />
 	</ItemGroup>
