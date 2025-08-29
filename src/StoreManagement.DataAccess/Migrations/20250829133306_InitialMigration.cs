@@ -152,7 +152,7 @@ namespace StoreManagement.DataAccess.Migrations
                     HireDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Salary = table.Column<decimal>(type: "numeric", nullable: true),
                     Precent = table.Column<decimal>(type: "numeric", nullable: true),
-                    EmployeeStatus = table.Column<int>(type: "integer", nullable: false),
+                    EmployeeRole = table.Column<int>(type: "integer", nullable: false),
                     IsGlobalAdmin = table.Column<bool>(type: "boolean", nullable: false),
                     StoreId = table.Column<long>(type: "bigint", nullable: false)
                 },

@@ -12,7 +12,7 @@ using StoreManagement.DataAccess.Persistence;
 namespace StoreManagement.DataAccess.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20250829100044_InitialMigration")]
+    [Migration("20250829133306_InitialMigration")]
     partial class InitialMigration
     {
         /// <inheritdoc />
@@ -195,7 +195,7 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<DateOnly>("DateOfBirth")
                         .HasColumnType("date");
 
-                    b.Property<int>("EmployeeStatus")
+                    b.Property<int>("EmployeeRole")
                         .HasColumnType("integer");
 
                     b.Property<string>("FullName")
