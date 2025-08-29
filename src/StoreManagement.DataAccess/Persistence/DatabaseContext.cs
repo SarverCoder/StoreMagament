@@ -21,7 +21,8 @@ public class DatabaseContext : DbContext
     public DbSet<Product> Products { get; set; }
     public DbSet<ProductTranslation> ProductTranslations { get; set; }
     public DbSet<Store> Stores { get; set; }
-    public DbSet<Feedback> Feedbacks { get; set; }
+    public DbSet<Ticket> Tickets { get; set; }
+    public DbSet<TicketMessage> TicketMessages { get; set; }    
     public DbSet<DemoRequest> DemoRequests { get; set; }
     public DbSet<Admin> Admins { get; set; }
     public DbSet<Tariff> Tariffs { get; set; }

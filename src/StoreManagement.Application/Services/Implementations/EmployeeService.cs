@@ -48,9 +48,8 @@ public class EmployeeService : IEmployeeService
             DateOfBirth = model.DateOfBirth,
             Salary = model.Salary,
             Precent = model.Precent,
-            EmployeeStatus = model.EmployeeStatus,
-            StoreId = model.StoreId,
-            IsGlobalAdmin = model.IsGlobalAdmin
+            EmployeeRole = model.EmployeeRole,
+            StoreId = model.StoreId
         };
 
         await _context.Employees.AddAsync(employee);

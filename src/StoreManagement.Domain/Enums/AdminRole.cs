@@ -2,6 +2,8 @@
 
 public enum AdminRole
 {
-    Admin,
+    Admin = 1,
     Operator,
-}
+    Seller,
+    Developer
+}   

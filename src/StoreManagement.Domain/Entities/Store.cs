@@ -6,8 +6,7 @@ public class Store : Auditable
 {
     public string StoreName { get; set; }
     public string Address { get; set; }
-    public string PhoneNumber { get; set; }
-    public string? Email { get; set; }
+    public string? PhoneNumber { get; set; }
     public string? Direction { get; set; }
     public bool IsBranch { get; set; }
 
@@ -18,7 +17,7 @@ public class Store : Auditable
     public string? Color { get; set; }
 
     public bool IsDemo { get; set; }
-    public bool IsBlocked { get; set; }
+    public bool IsBlocked { get; set; } = false;
 
     public long? AdminId { get; set; }
     public Admin? Admin { get; set; }
@@ -35,4 +34,5 @@ public class Store : Auditable
     public ICollection<Product> Products { get; set; } = new List<Product>();  
     public ICollection<Employee> Employees { get; set; } = new List<Employee>();
     public ICollection<StoreTariff> StoreTariffs { get; set; } = new List<StoreTariff>();
+    public ICollection<Ticket> Tickets { get; set; } = new List<Ticket>();
 }

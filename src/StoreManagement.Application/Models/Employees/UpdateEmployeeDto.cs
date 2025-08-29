@@ -10,6 +10,6 @@ public class UpdateEmployeeDto
     public decimal Salary { get; set; }
     public decimal Precent { get; set; }
     public DateOnly DateOfBirth { get; set; }
-    public EmployeeStatus EmployeeStatus { get; set; }
+    public EmployeeRole EmployeeRole { get; set; }
 
 }

@@ -26,7 +26,7 @@ public class JwtTokenHandler : IJwtTokenHandler
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.UserName), 
             new Claim(ClaimTypes.MobilePhone, user.PhoneNumber),
-            new Claim(ClaimTypes.Role, user.EmployeeStatus.ToString()),
+            new Claim(ClaimTypes.Role, user.EmployeeRole.ToString()),
             new Claim("StoreId", user.StoreId.ToString())
         };
 

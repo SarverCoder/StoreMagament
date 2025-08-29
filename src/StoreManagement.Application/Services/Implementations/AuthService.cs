@@ -49,6 +49,7 @@ public class AuthService : IAuthService
             PasswordHash = hash,
             PasswordSalt = salt,
             DateOfBirth = model.DateOfBirth,
+            IsGlobalAdmin = model.IsGlobalAdmin,
             StoreId = model.StoreId
         };
 
@@ -82,7 +83,7 @@ public class AuthService : IAuthService
             PhoneNumber = user.PhoneNumber,
             DateOfBirth = user.DateOfBirth,
             StoreId = user.StoreId,
-            RoleType = user.EmployeeStatus.ToString(),
+            RoleType = user.EmployeeRole.ToString(),
             AccessToken = accessToken,
             RefreshToken = refreshToken,
 
@@ -174,7 +175,7 @@ public class AuthService : IAuthService
             UserName = employee.UserName,
             PhoneNumber = employee.PhoneNumber,
             DateOfBirth = employee.DateOfBirth,
-            RoleType = employee.EmployeeStatus.ToString()
+            RoleType = employee.EmployeeRole.ToString()
         };
 
         return ApiResult<CurrentUserDto>.Success(response);
