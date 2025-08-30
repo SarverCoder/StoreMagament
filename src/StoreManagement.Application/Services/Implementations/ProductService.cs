@@ -169,7 +169,11 @@ public class ProductService : IProductService
         if (existingProduct == null)
             throw new NotFoundException( "Product not found.");
 
-        var translationsDto = JsonSerializer.Deserialize<List<ProductTranslationRequestDto>>(productDto.Translations);
+        var translationsDto = JsonSerializer.Deserialize<List<ProductTranslationRequestDto>>(productDto.Translations,
+            new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
 
         if (translationsDto == null || !translationsDto.Any())
             throw new Domain.Exceptions.ValidationException("Translations data is required.");
@@ -213,7 +217,8 @@ public class ProductService : IProductService
                 {
                     Language = dtoTranslation.Language,
                     ProductName = dtoTranslation.ProductName,
-                    ProductDescription = dtoTranslation.ProductDescription
+                    ProductDescription = dtoTranslation.ProductDescription,
+                    CategoryName = dtoTranslation.CategoryName
                 };
                 existingProduct.Translations.Add(newTranslation);
             }
@@ -225,6 +230,7 @@ public class ProductService : IProductService
                     existingTranslation.Language = dtoTranslation.Language;
                     existingTranslation.ProductName = dtoTranslation.ProductName;
                     existingTranslation.ProductDescription = dtoTranslation.ProductDescription;
+                    existingTranslation.CategoryName = dtoTranslation.CategoryName;
                 }
                 else
                 {
@@ -232,7 +238,8 @@ public class ProductService : IProductService
                     {
                         Language = dtoTranslation.Language,
                         ProductName = dtoTranslation.ProductName,
-                        ProductDescription = dtoTranslation.ProductDescription
+                        ProductDescription = dtoTranslation.ProductDescription,
+                        CategoryName = dtoTranslation.CategoryName
                     };
                     existingProduct.Translations.Add(newTranslation);
                 }
