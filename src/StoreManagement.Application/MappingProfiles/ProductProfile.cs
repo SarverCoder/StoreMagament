@@ -17,6 +17,11 @@ public class ProductProfile : Profile
             .ForMember(dest => dest.Translations, opt => opt.MapFrom(src => src.Translations))
             .ForMember(dest => dest.Images, opt => opt.MapFrom(src => src.Images));
 
+        // DTO -> Entity
+        CreateMap<ProductUpdateDto, Product>()
+            .ForMember(dest => dest.Images, opt => opt.Ignore()) // Imagesni alohida handle qilyapsan
+            .ForMember(dest => dest.Translations, opt => opt.Ignore()); // Translationsni ham alohida boshqarasan
+
         CreateMap<ProductTranslationRequestDto, ProductTranslation>().ReverseMap();
         CreateMap<ProductTranslation, ProductTranslationResponseDto>().ReverseMap();
     }
