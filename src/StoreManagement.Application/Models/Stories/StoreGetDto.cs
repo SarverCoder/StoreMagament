@@ -15,6 +15,9 @@ public class StoreGetDto
     public long? AdminId { get; set; }
     public long? BaseStoreId { get; set; }
 
+    public double? Latitude { get; set; }   // Kenglik (X)
+    public double? Longitude { get; set; }  // Uzunlik (Y)
+
     public DateTime CreateAt { get; set; } 
 
 }

@@ -26,7 +26,7 @@ public class TicketController : ControllerBase
     }
 
 
-    [HttpPost("/messages")]
+    [HttpPost("messages")]
     public async Task<IActionResult> AddMessage([FromBody] CreateTicketMessageDto dto)
     {
         var result = await _ticketService.AddMessageAsync(dto);
