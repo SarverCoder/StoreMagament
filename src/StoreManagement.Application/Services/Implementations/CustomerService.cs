@@ -27,6 +27,8 @@ namespace StoreManagement.Application.Services.Implementations
             if (dto == null)
                 throw new ValidationException("Customer cannot be null");
 
+
+
             var entity = _mapper.Map<Customer>(dto);
 
             await _context.Customers.AddAsync(entity);

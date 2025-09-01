@@ -65,11 +65,11 @@ public class AuthService : IAuthService
 
         if (user is null)
         {
-            return ApiResult<LoginResponseDto>.Failure(["Email or Password wrong"]);
+            return ApiResult<LoginResponseDto>.Failure(["Username or Password wrong"]);
         }
 
         if (!_passwordHasher.Verify(user.PasswordHash, model.Password, user.PasswordSalt))
-            return ApiResult<LoginResponseDto>.Failure(new[] { "Email or Password wrong" });
+            return ApiResult<LoginResponseDto>.Failure(new[] { "Username     or Password wrong" });
 
 
         var accessToken = _jwtTokenHandler.GenerateAccessToken(user, Guid.NewGuid().ToString());

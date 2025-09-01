@@ -20,6 +20,12 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register(CreateRequestUserDto dto)
     {
         var result = await _authService.RegisterAsync(dto);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result);
+        }
+
         return Ok(result);
     }
 
@@ -27,6 +33,12 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Login(LoginDto dto)
     {
         var result = await _authService.LoginAsync(dto);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result);
+        }
+
         return Ok(result);
     }
 
@@ -34,6 +46,12 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Refresh(TokenDto dto)
     {
         var result = await _authService.RefreshTokenAsync(dto.RefreshToken);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result);
+        }
+            
         return Ok(result);
     }
 
@@ -41,6 +59,12 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
     {
         var result = await _authService.ChangePasswordAsync(dto);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result);
+        }
+
         return Ok(result);
     }
 

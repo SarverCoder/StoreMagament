@@ -15,6 +15,25 @@ public class AdminController : ControllerBase
         _adminService = adminService;
     }
 
+    [HttpPost("login-admin")]
+    public async Task<IActionResult> LoginAdmin(AdminLoginDto dto)
+    {
+        return Ok(await _adminService.LoginAsync(dto));
+    }
+
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword([FromBody] AdminChangePasswordDto dto)
+    {
+        var result = await _adminService.ChangePasswordAdminAsync(dto);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+    }
+
     [HttpPost]
     public async Task<IActionResult> CreateAdmin(CreateAdminDto dto)
     {
