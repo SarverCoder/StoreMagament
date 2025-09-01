@@ -5,6 +5,8 @@ namespace StoreManagement.Application.Services;
 
 public interface IAdminService
 {
+    Task<AdminResponseDto> LoginAsync(AdminLoginDto loginDto);
+    Task<ApiResult<string>> ChangePasswordAdminAsync(AdminChangePasswordDto dto);
     Task<ApiResult<string>> CreateAdminAsync(CreateAdminDto dto);
     Task<AdminDto> GetAdminById(long id);
     Task<List<AdminDto>> GetAllAdminsAsync();

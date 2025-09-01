@@ -45,6 +45,31 @@ public class JwtTokenHandler : IJwtTokenHandler
         return new JwtSecurityTokenHandler().WriteToken(jwtToken);
     }
 
+    public string GenerateAccessToken(Admin user, string sessionToken)
+    {
+        var claims = new List<Claim>()
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.UserName),
+            new Claim(ClaimTypes.MobilePhone, user.PhoneNumber),
+            new Claim(ClaimTypes.Role, user.AdminRole.ToString())
+        };
+
+
+
+        var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOption.SecretKey));
+
+        var jwtToken = new JwtSecurityToken(
+            issuer: _jwtOption.Issuer,
+            audience: _jwtOption.Audience,
+            expires: DateTime.Now.AddDays(7),
+            claims: claims,
+            signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
+        );
+
+        return new JwtSecurityTokenHandler().WriteToken(jwtToken);
+    }
+
     public string GenerateRefreshToken()
     {
         byte[] bytes = new byte[64];

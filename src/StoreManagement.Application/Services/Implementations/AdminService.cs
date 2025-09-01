@@ -15,15 +15,82 @@ public class AdminService : IAdminService
     private readonly DatabaseContext _context;
     private readonly IMapper _mapper;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly IJwtTokenHandler _jwtTokenHandler;
 
     public AdminService(DatabaseContext context,
         IMapper mapper,
         IPasswordHasher passwordHasher,
-        IJwtTokenHandler jwtTokenHandler)
+        IJwtTokenHandler jwtTokenHandler1)
     {
         _context = context;
         _mapper = mapper;
         _passwordHasher = passwordHasher;
+        _jwtTokenHandler = jwtTokenHandler1;
+    }
+
+    public async Task<AdminResponseDto> LoginAsync(AdminLoginDto loginDto)
+    {
+        var admin = await _context.Admins.FirstOrDefaultAsync(x => x.UserName == loginDto.UserName);
+
+        if (admin is null)
+        {
+            throw new ValidationException("Username or password wrong");
+        }
+
+        if (!_passwordHasher.Verify(admin.PasswordHash, loginDto.Password, admin.PasswordSalt))
+        {
+            throw new ValidationException("Username or password wrong");
+        }
+
+
+        var accessToken = _jwtTokenHandler.GenerateAccessToken(admin, Guid.NewGuid().ToString());
+        var refreshToken = _jwtTokenHandler.GenerateRefreshToken();
+
+        return new AdminResponseDto
+        {
+            Id = admin.Id,
+            FullName = admin.FullName,
+            UserName = admin.UserName,
+            PhoneNumber = admin.PhoneNumber,
+            AdminRole = admin.AdminRole.ToString(),
+            AccessToken = accessToken,
+            RefreshToken = refreshToken
+
+        };
+
+
+
+
+    }
+
+    public async Task<ApiResult<string>> ChangePasswordAdminAsync(AdminChangePasswordDto dto)
+    {
+        var admin = await _context.Admins.FirstOrDefaultAsync(x => x.UserName == dto.UserName);
+
+        if (admin is null)
+        {
+            throw new ValidationException("Admin not found");
+        }
+
+        var oldPasswordHash = _passwordHasher.Encrypt(dto.OldPassword, admin.PasswordSalt);
+
+        if (oldPasswordHash != admin.PasswordHash)
+        {
+            return ApiResult<string>.Failure(["Old password is incorrect"]);
+        }
+
+        var newSalt = Guid.NewGuid().ToString();
+        var newPasswordHash = _passwordHasher.Encrypt(dto.NewPassword, newSalt);
+
+        // 4. Employee ma’lumotlarini yangilaymiz
+        admin.PasswordSalt = newSalt;
+        admin.PasswordHash = newPasswordHash;
+
+        _context.Admins.Update(admin);
+        await _context.SaveChangesAsync();
+
+        return ApiResult<string>.Success("Password changed successfully");
+
     }
 
     public async Task<ApiResult<string>> CreateAdminAsync(CreateAdminDto dto)
