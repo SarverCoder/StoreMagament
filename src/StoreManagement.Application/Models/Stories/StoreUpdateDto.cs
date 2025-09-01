@@ -12,6 +12,8 @@ public class StoreUpdateDto
     public bool IsBlocked { get; set; }
     public string? Email { get; set; }
     public string? Color { get; set; }
+    public double? Latitude { get; set; }   // Kenglik (X)
+    public double? Longitude { get; set; }  // Uzunlik (Y)
 
     public IFormFile? LogoPath { get; set; }
         

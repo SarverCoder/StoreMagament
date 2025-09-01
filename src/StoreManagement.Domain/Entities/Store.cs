@@ -22,6 +22,9 @@ public class Store : Auditable
     public long? AdminId { get; set; }
     public Admin? Admin { get; set; }
 
+    public double? Latitude { get; set; }   // Kenglik (X)
+    public double? Longitude { get; set; }  // Uzunlik (Y)
+
 
     // Yangi balans va tarif xususiyatlari
     public decimal Balance { get; set; } = 0;  // Do'kon balansi
