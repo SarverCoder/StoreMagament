@@ -475,6 +475,36 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("ProductTranslations");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.SmsPurchase", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SmsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("SmsPurchases");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Store", b =>
                 {
                     b.Property<long>("Id")
@@ -514,8 +544,14 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<bool>("IsDemo")
                         .HasColumnType("boolean");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("LogoPath")
                         .HasColumnType("text");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("text");
@@ -831,6 +867,17 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.SmsPurchase", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Store", b =>
