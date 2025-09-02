@@ -91,7 +91,7 @@ public class AdminService : IAdminService
 
         return ApiResult<string>.Success("Password changed successfully");
 
-    }
+        }
 
     public async Task<ApiResult<string>> CreateAdminAsync(CreateAdminDto dto)
     {

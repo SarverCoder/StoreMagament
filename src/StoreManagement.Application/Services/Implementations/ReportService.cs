@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StoreManagement.Application.Models.Reports;
 using StoreManagement.DataAccess.Persistence;
+using StoreManagement.Domain.Enums;
 
 namespace StoreManagement.Application.Services.Implementations;
 
@@ -22,7 +23,11 @@ public class ReportService : IReportService
 
         // Buyurtmalarni filtrlaymiz
         var ordersQuery = _context.Orders
-            .Where(o => o.OrderDate >= startDate && o.OrderDate < endDate && o.StoreId == storeId);
+            .Where(o => o.OrderDate >= startDate 
+                        && o.OrderDate < endDate
+                        && o.StoreId == storeId
+                        && o.IsDeleted != true 
+                        && o.Status != OrderStatus.BekorQilindi);
 
 
         // Bazada hisoblash
@@ -80,8 +85,10 @@ public class ReportService : IReportService
             {
                 User = u,
                 CompletedOrders = u.Orders
-                    .Where(o => o.OrderDate >= startDate &&
-                                o.OrderDate < endDate)
+                    .Where(o => o.OrderDate >= startDate 
+                                && o.OrderDate < endDate
+                                && o.IsDeleted != true 
+                                && o.Status != OrderStatus.BekorQilindi)
                     .ToList()
             })
             .ToListAsync();

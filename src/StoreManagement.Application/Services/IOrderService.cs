@@ -11,6 +11,8 @@ public interface IOrderService
     Task<ApiResult<string>> DeleteOrderAsync(long id);
     Task<ApiResult<string>> UpdateOrderStatus(long id, OrderStatus status);
     Task<OrderDto> GetOrderByIdAsync(long id);
+    Task<List<OrderDto>> GetOrdersByPhoneNumber(string phoneNumber);
+    Task<ApiResult<string>> SetDeleteStatusAsync(long id, bool isDeleted);
     Task<ApiResult<string>> PaidFullOrderById(long id);
     Task<PaidResponseDto> PaidSomeByIdAsync(long id, decimal paid);
 }

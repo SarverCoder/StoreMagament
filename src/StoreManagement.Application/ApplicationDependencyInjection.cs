@@ -41,6 +41,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<ITariffService, TariffService>();
         services.AddScoped<ITicketService, TicketService>();
         services.AddScoped<ISmsService, SmsService>();
+        services.AddScoped<IUserService, UserService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {

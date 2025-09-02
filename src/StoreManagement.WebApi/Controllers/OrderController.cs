@@ -36,6 +36,11 @@ public class OrderController : ControllerBase
         return Ok(await _orderService.GetOrderByIdAsync(id));
     }
 
+    [HttpGet("by-phone")]
+    public async Task<IActionResult> GetByPhoneNumber(string phoneNumber)
+    {
+        return Ok(await _orderService.GetOrdersByPhoneNumber(phoneNumber));
+    }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteOrderById(long id)
@@ -49,13 +54,18 @@ public class OrderController : ControllerBase
         return Ok(await _orderService.UpdateOrderStatus(id, status));
     }
 
+    [HttpPatch("delete/{orderId}")]
+    public async Task<IActionResult> SetDeleteStatus(long orderId, bool isDeleted)
+    {
+        var result = await _orderService.SetDeleteStatusAsync(orderId, isDeleted);
+        return Ok(result);
+    }   
 
     [HttpPost("paid/{id}")]
     public async Task<IActionResult> PaidAmountOrderById(long id, decimal amount)
     {
         return Ok(await _orderService.PaidSomeByIdAsync(id, amount));
     }
-
 
     [HttpPost("paid-full/{id}")]
     public async Task<IActionResult> PaidOrderById(long id)
