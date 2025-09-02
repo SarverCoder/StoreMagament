@@ -29,20 +29,20 @@ public class DashboardService : IDashboardService
 
 
         int allOrders = await _context.Orders
-            .Where(o => o.StoreId == storeId)
+            .Where(o => o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
             .CountAsync();
 
         decimal allRevenue = await _context.Orders
-            .Where(o => o.StoreId == storeId)
+            .Where(o => o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
             .SumAsync(o => (decimal?)o.AdvancePayment) ?? 0m;
 
         decimal allCom = await _context.Orders
-            .Where(o => o.StoreId == storeId)
+            .Where(o => o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
             .Include(o => o.Employee)
             .SumAsync(o => (decimal?)(o.TotalAmount * (o.Employee.Precent / 100))) ?? 0m;
 
         decimal allSalary = await _context.Orders
-            .Where(o => o.StoreId == storeId)
+            .Where(o => o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
             .Include(o => o.Employee)
             .SumAsync(o => (decimal?)(o.TotalAmount * (o.Employee.Precent / 100) + o.Employee.Salary)) ?? 0m;
 
@@ -64,7 +64,7 @@ public class DashboardService : IDashboardService
             throw new ValidationException("Limit xato kiritildi");
 
         var query = _context.Products
-            .Where(x => x.StoreId == storeId)
+            .Where(x => x.StoreId == storeId )
             .Include(x => x.OrderItems)
             .Include(x => x.Translations)
             .AsSplitQuery().AsNoTracking().AsQueryable();
@@ -102,7 +102,7 @@ public class DashboardService : IDashboardService
 
         // Parallel so'rovlar
         var todayOrders = await _context.Orders.AsNoTracking()
-            .Where(o => o.OrderDate >= todayStartUtc && o.OrderDate < tomorrowStartUtc && o.StoreId == storeId)
+            .Where(o => o.OrderDate >= todayStartUtc && o.OrderDate < tomorrowStartUtc && o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
             .CountAsync();
 
         var readyProducts = await _context.Orders.AsNoTracking()
@@ -128,12 +128,12 @@ public class DashboardService : IDashboardService
 
     public async Task<LastActivityDto> GetLastActivityAsync(long storeId, OrderStatus status)
     {
-        if ((int)status > 5 || (int)status <= 0)
+        if ((int)status > 6 || (int)status <= 0)
             throw new ValidationException("Status 1 va 5 dan oralig'ida bo'lishi kerak");
 
 
         var order = await _context.Orders
-            .Where(o => o.Status == status && o.StoreId == storeId)
+            .Where(o => o.Status == status && o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
             .OrderByDescending(o => o.OrderDate)
             .Include(o => o.Customer)
             .FirstOrDefaultAsync();
@@ -153,7 +153,7 @@ public class DashboardService : IDashboardService
     {
         var result = await _context.Orders
             .Include(o => o.Employee) // sotuvchi ma'lumotlari
-            .Where(o => o.EmployeeId != null && o.StoreId == storeId) // faqat sotuvchili buyurtmalar
+            .Where(o => o.EmployeeId != null && o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi) // faqat sotuvchili buyurtmalar
             .GroupBy(o => new
             {
                 o.Employee.Id,

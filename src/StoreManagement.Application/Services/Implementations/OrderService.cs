@@ -182,6 +182,55 @@ public class OrderService : IOrderService
         return result;
     }
 
+    public async Task<List<OrderDto>> GetOrdersByPhoneNumber(string phoneNumber)
+    {
+        var orders = await _context.Orders
+            .Include(o => o.Customer)
+            .Include(o => o.Employee)
+            .Include(o => o.OrderItems)
+            .ThenInclude(oi => oi.Product)
+            .Where(o => o.Customer.PhoneNumber == phoneNumber && !o.IsDeleted)
+            .AsNoTracking()
+            .AsSplitQuery()
+            .ToListAsync();
+
+        if (!orders.Any())
+        {
+            throw new NotFoundException($"Telefon raqam bo‘yicha buyurtmalar topilmadi: {phoneNumber}");
+        }
+
+        var result = _mapper.Map<List<OrderDto>>(orders);
+        return result;
+    }
+
+    public async Task<ApiResult<string>> SetDeleteStatusAsync(long id, bool isDeleted)
+    {
+        var order = await _context.Orders
+            .FirstOrDefaultAsync(o => o.Id == id);
+
+        if (order == null)
+            throw new NotFoundException("Order not found.");
+
+        if (order.IsDeleted == isDeleted)
+        {
+            return ApiResult<string>.Success(
+                isDeleted
+                    ? "Order already deleted"
+                    : "Order already active"
+            );
+        }
+
+        order.IsDeleted = isDeleted;
+        await _context.SaveChangesAsync();
+
+        return ApiResult<string>.Success(
+            isDeleted
+                ? "Order deleted successfully"
+                : "Order restored successfully"
+        );
+    }
+    
+
     public async Task<ApiResult<string>> PaidFullOrderById(long id)
     {
         var order = await _context.Orders.FirstOrDefaultAsync(x => x.Id == id);

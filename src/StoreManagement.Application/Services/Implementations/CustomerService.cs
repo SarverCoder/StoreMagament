@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Customer;
@@ -22,19 +23,24 @@ namespace StoreManagement.Application.Services.Implementations
 
 
 
-        public async Task<ApiResult<string>> CreateAsync(CustomerCreateDto dto)
+        public async Task<CustomerGetDto> CreateAsync(CustomerCreateDto dto)
         {
             if (dto == null)
                 throw new ValidationException("Customer cannot be null");
 
+            var customer = await _context.Customers.FirstOrDefaultAsync(x => x.PhoneNumber == dto.PhoneNumber && x.StoreId == dto.StoreId);
 
+            if (customer is not null)
+            {
+                return _mapper.Map<CustomerGetDto>(customer);
+            }
 
             var entity = _mapper.Map<Customer>(dto);
 
             await _context.Customers.AddAsync(entity);
             await _context.SaveChangesAsync();
 
-            return ApiResult<string>.Success("Customer created successfully");
+            return _mapper.Map<CustomerGetDto>(entity);
         }
 
         public async Task<ApiResult<string>> DeleteAsync(long id)

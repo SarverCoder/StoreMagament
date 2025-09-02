@@ -10,7 +10,6 @@ public class Customer : BaseEntity
     public string? Address { get; set; }
     public CustomerType CustomerStatus { get; set; }
     public DateTime? DateOfBirth { get; set; }
-
     public long StoreId { get; set; }
     public Store Store { get; set; }
 
