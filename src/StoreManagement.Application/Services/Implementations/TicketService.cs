@@ -51,9 +51,9 @@ public class TicketService : ITicketService
 
         var ticketDto = _mapper.Map<TicketDto>(ticket);
 
-        // Real-time notification adminlarga
-        await _hubContext.Clients.Group("Admins")
-            .SendAsync("NewTicket", ticketDto);
+        // Adminlarga signal yuborish
+        await _hubContext.Clients.Group("admins")
+            .SendAsync("ticket:new", ticketDto);
 
         return ApiResult<string>.Success($"Ticket muvaffaqiyatli yaratildi. ID: {ticket.Id}");
     }
@@ -113,12 +113,16 @@ public class TicketService : ITicketService
 
         var ticketDto = _mapper.Map<TicketDto>(ticket);
 
-        // Real-time xabar yuborish
-        await _hubContext.Clients.Group($"Store_{ticket.StoreId}")
-            .SendAsync("TicketClosed", ticketDto);
+        // Shu ticket groupidagi barcha foydalanuvchilarga
+        await _hubContext.Clients.Group($"ticket-{ticket.Id}")
+            .SendAsync("ticket:closed", ticketDto);
 
-        await _hubContext.Clients.Group("Admins")
-            .SendAsync("TicketClosed", ticketDto);
+        // Store va Adminlarga
+        await _hubContext.Clients.Group($"store-{ticket.StoreId}")
+            .SendAsync("ticket:closed", ticketDto);
+
+        await _hubContext.Clients.Group("admins")
+            .SendAsync("ticket:closed", ticketDto);
 
         return ApiResult<TicketDto>.Success(ticketDto);
 
@@ -153,12 +157,12 @@ public class TicketService : ITicketService
 
         var ticketDto = _mapper.Map<TicketDto>(ticket);
 
-        // Real-time notification
-        await _hubContext.Clients.Group($"Store_{ticket.StoreId}")
-            .SendAsync("TicketAssigned", ticketDto);
+        // Store va Adminlarga signal yuborish
+        await _hubContext.Clients.Group($"store-{ticket.StoreId}")
+            .SendAsync("ticket:assigned", ticketDto);
 
-        await _hubContext.Clients.Group("Admins")
-            .SendAsync("TicketAssigned", ticketDto);
+        await _hubContext.Clients.Group("admins")
+            .SendAsync("ticket:assigned", ticketDto);
 
         return ticketDto;
     }
@@ -180,9 +184,9 @@ public class TicketService : ITicketService
         // Ticket'ning StoreId'sini olish
         var ticket = await _context.Tickets.FirstAsync(t => t.Id == dto.TicketId);
 
-        // Real-time xabar yuborish faqat shu ticket groupiga
+        // Faqat shu ticket groupiga yuborish
         await _hubContext.Clients.Group($"ticket-{ticket.Id}")
-            .SendAsync("ReceiveTicketMessage", messageDto);
+            .SendAsync("ticket:message", messageDto);
 
         return messageDto;
     }

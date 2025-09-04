@@ -14,6 +14,9 @@ public class StoreUpdateDto
     public string? Color { get; set; }
     public double? Latitude { get; set; }   // Kenglik (X)
     public double? Longitude { get; set; }  // Uzunlik (Y)
+    public int[]? WorkingDays { get; set; }
+    public string? WorkingTime { get; set; }
+    public string? Guarantee { get; set; }
 
     public IFormFile? LogoPath { get; set; }
         

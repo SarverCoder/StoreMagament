@@ -15,6 +15,10 @@ public class StoreGetDto
     public long? AdminId { get; set; }
     public long? BaseStoreId { get; set; }
 
+    public int[]? WorkingDays { get; set; }
+    public string? WorkingTime { get; set; }
+    public string? Guarantee { get; set; }
+
     public double? Latitude { get; set; }   // Kenglik (X)
     public double? Longitude { get; set; }  // Uzunlik (Y)
 

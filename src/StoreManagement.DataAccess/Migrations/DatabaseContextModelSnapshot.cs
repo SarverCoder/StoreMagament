@@ -67,6 +67,83 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Admins");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Chat", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("AssignedToId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ServiceType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedToId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Chats");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.ChatMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsFromUser")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChatId");
+
+                    b.ToTable("ChatMessages");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.Property<long>("Id")
@@ -246,6 +323,30 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Employees");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Favorite", b =>
+                {
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("Id")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("Favorites");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Image", b =>
                 {
                     b.Property<long>("Id")
@@ -408,8 +509,20 @@ namespace StoreManagement.DataAccess.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<decimal>("CollectionPrice")
+                        .HasColumnType("numeric");
+
                     b.Property<DateTime>("CreateAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Guarantee")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Height")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Length")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("NaturalPrice")
                         .HasColumnType("numeric");
@@ -419,9 +532,6 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<long>("ProductCount")
                         .HasColumnType("bigint");
-
-                    b.Property<string>("ProductSize")
-                        .HasColumnType("text");
 
                     b.Property<decimal>("SellPrice")
                         .HasColumnType("numeric");
@@ -434,6 +544,9 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<DateTime?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Width")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -534,6 +647,9 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<string>("Direction")
                         .HasColumnType("text");
 
+                    b.Property<string>("Guarantee")
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsBlocked")
                         .HasColumnType("boolean");
 
@@ -567,6 +683,12 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<DateTime?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int[]>("WorkingDays")
+                        .HasColumnType("integer[]");
+
+                    b.Property<string>("WorkingTime")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -793,6 +915,34 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Chat", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Admin", "AssignedTo")
+                        .WithMany()
+                        .HasForeignKey("AssignedToId");
+
+                    b.HasOne("StoreManagement.Domain.Entities.User", "User")
+                        .WithMany("Chats")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AssignedTo");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.ChatMessage", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Chat", "Chat")
+                        .WithMany("Messages")
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chat");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
@@ -830,6 +980,25 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Favorite", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Product", "Product")
+                        .WithMany("Favorites")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StoreManagement.Domain.Entities.User", "User")
+                        .WithMany("Favorites")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Image", b =>
@@ -999,6 +1168,11 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Stores");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Chat", b =>
+                {
+                    b.Navigation("Messages");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Orders");
@@ -1020,6 +1194,8 @@ namespace StoreManagement.DataAccess.Migrations
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Product", b =>
                 {
+                    b.Navigation("Favorites");
+
                     b.Navigation("Images");
 
                     b.Navigation("OrderItems");
@@ -1050,6 +1226,13 @@ namespace StoreManagement.DataAccess.Migrations
             modelBuilder.Entity("StoreManagement.Domain.Entities.Ticket", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.User", b =>
+                {
+                    b.Navigation("Chats");
+
+                    b.Navigation("Favorites");
                 });
 #pragma warning restore 612, 618
         }
