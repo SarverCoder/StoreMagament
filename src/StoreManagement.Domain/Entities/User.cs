@@ -13,4 +13,6 @@ public class User : Auditable
     public string PasswordSalt { get; set; }
     public UserRole UserRole { get; set; }
     public bool IsActive { get; set; }
+    public ICollection<Chat> Chats { get; set; } = new List<Chat>();
+    public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
 }           

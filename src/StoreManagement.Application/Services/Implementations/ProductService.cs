@@ -43,13 +43,17 @@ public class ProductService : IProductService
 
         var product = new Product
         {
-            ProductSize = productDto.ProductSize,
+            Width = productDto.Width,
+            Height = productDto.Height,
+            Length = productDto.Length,
+            CollectionPrice = productDto.CollectionPrice,
             ProductCount = productDto.ProductCount,
             SellPrice = productDto.SellPrice,
             NaturalPrice = productDto.NaturalPrice,
             ProductBrandName = productDto.ProductBrandName,
             Situation = productDto.Situation,
             StoreId = productDto.StoreId,
+            Guarantee = productDto.Guarantee,
             Translations = translations,
             Images = new List<Image>()
         };

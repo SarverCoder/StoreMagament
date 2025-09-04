@@ -24,9 +24,13 @@ public class Store : Auditable
 
     public double? Latitude { get; set; }   // Kenglik (X)
     public double? Longitude { get; set; }  // Uzunlik (Y)
+    public int[]? WorkingDays { get; set; }
+    public string? WorkingTime { get; set; }
+    public string? Guarantee { get; set; }
 
+        
 
-    // Yangi balans va tarif xususiyatlari
+    // Yangi balans va tarif xususiy    atlari
     public decimal Balance { get; set; } = 0;  // Do'kon balansi
     public int RemainingFreeSms { get; set; } = 0; // Tarif bilan kelgan bepul SMS lar
     public int RemainingPaidSms { get; set; } = 0; // Alohida sotib olingan SMS lar

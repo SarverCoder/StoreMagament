@@ -28,7 +28,10 @@ public class DatabaseContext : DbContext
     public DbSet<Tariff> Tariffs { get; set; }
     public DbSet<StoreTariff> StoreTariffs { get; set; }
     public DbSet<SmsPurchase> SmsPurchases { get; set; }
-    public DbSet<User> Users { get; set; }  
+    public DbSet<User> Users { get; set; }
+    public DbSet<Chat> Chats { get; set; }
+    public DbSet<ChatMessage> ChatMessages { get; set; }
+    public DbSet<Favorite> Favorites { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());

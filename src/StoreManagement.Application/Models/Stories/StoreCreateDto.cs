@@ -13,8 +13,10 @@ public class StoreCreateDto
     public bool IsDemo { get; set; }
     public double? Latitude { get; set; }   // Kenglik (X)
     public double? Longitude { get; set; }  // Uzunlik (Y)
-    public string? Email { get; set; }
+    public int[]? WorkingDays { get; set; }
+    public string? WorkingTime { get; set; }
     public string? Color { get; set; }
+    public string? Guarantee { get; set; }
     public long AdminId { get; set; }
     public IFormFile? LogoPath { get; set; }
 }
