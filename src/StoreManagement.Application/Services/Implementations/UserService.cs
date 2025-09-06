@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using StoreManagement.Application.Helpers.GenerateJwt;
 using StoreManagement.Application.Helpers.PasswordHasher;
@@ -8,6 +9,7 @@ using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
 using StoreManagement.Domain.Enums;
 using StoreManagement.Domain.Exceptions;
+using System.Security.Claims;
 
 namespace StoreManagement.Application.Services.Implementations;
 
@@ -18,14 +20,15 @@ public class UserService : IUserService
     private readonly IMapper _mapper;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenHandler _jwtTokenHandler;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-
-    public UserService(DatabaseContext context, IMapper mapper, IPasswordHasher passwordHasher, IJwtTokenHandler jwtTokenHandler)
+    public UserService(DatabaseContext context, IMapper mapper, IPasswordHasher passwordHasher, IJwtTokenHandler jwtTokenHandler, IHttpContextAccessor httpContextAccessor)
     {
         _context = context;
         _mapper = mapper;
         _passwordHasher = passwordHasher;
         _jwtTokenHandler = jwtTokenHandler;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<ApiResult<string>> RegisterUserAsync(RegisterUserDto dto)
@@ -120,5 +123,37 @@ public class UserService : IUserService
         await _context.SaveChangesAsync();
 
         return ApiResult<string>.Success("User updated successfully");
+    }
+
+    public async Task<ApiResult<CurrentUserDto>> GetCurrentUserAsync()
+    {
+        var httpContext = _httpContextAccessor.HttpContext;
+
+        if (httpContext == null || httpContext.User.Identity?.IsAuthenticated != true)
+            return ApiResult<CurrentUserDto>.Failure(new[] { "User is not authenticated" });
+
+        // JWT token ichidan userId claimni olamiz
+        var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier);
+        if (userIdClaim == null)
+            return ApiResult<CurrentUserDto>.Failure(new[] { "Invalid token" });
+
+        var userId = long.Parse(userIdClaim.Value);
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null)
+            return ApiResult<CurrentUserDto>.Failure(new[] { "User not found" });
+
+        var response = new CurrentUserDto
+        {
+            Id = user.Id,
+            FullName = user.FullName,
+            PhoneNumber = user.PhoneNumber,
+            DateOfBirth = user.DateOfBirth,
+            Address = user.Address,
+            UserRole = user.UserRole,
+            IsActive = user.IsActive
+        };
+
+        return ApiResult<CurrentUserDto>.Success(response);
     }
 }

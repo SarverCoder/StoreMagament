@@ -12,4 +12,5 @@ public interface IAdminService
     Task<List<AdminDto>> GetAllAdminsAsync();
     Task<ApiResult<string>> UpdateAdminAsync(long id, UpdateAdminDto dto);
     Task<ApiResult<string>> DeleteAdminAsync(long id);
+    Task<ApiResult<CurrentAdminDto>> GetCurrentUserAsync();
 }

@@ -10,4 +10,6 @@ public interface IUserService
     Task<List<UserDto>> GetAllUsersAsync();
     Task<UserDto> GetUserByIdAsync(long id);
     Task<ApiResult<string>> UpdateUserAsync(long userId, UpdateUserDto  dto);
+    Task<ApiResult<CurrentUserDto>> GetCurrentUserAsync();
+
 }
