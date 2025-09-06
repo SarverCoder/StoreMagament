@@ -14,6 +14,9 @@ public class Product : Auditable
     public string? ProductBrandName { get; set; }
     public bool Situation { get; set; } = false;
     public string? Guarantee { get; set; }
+    public string? Sku { get; set; }
+    public bool? IsDiscount { get; set; }
+    public decimal? NewPrice { get; set; }   
 
     public long? StoreId { get; set; }
     public Store Store { get; set; }
@@ -22,4 +25,5 @@ public class Product : Auditable
     public ICollection<ProductTranslation> Translations { get; set; } = new List<ProductTranslation>();
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
+    public ICollection<ProductFeature> ProductFeatures { get; set; } = new List<ProductFeature>();
 }

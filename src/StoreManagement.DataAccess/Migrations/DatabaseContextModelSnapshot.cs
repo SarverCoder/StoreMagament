@@ -623,6 +623,32 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.ProductFeature", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Feature")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductFeatures");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.ProductTranslation", b =>
                 {
                     b.Property<long>("Id")
@@ -1174,6 +1200,17 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Store");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.ProductFeature", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Product", "Product")
+                        .WithMany("ProductFeatures")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.ProductTranslation", b =>
                 {
                     b.HasOne("StoreManagement.Domain.Entities.Product", "Product")
@@ -1304,6 +1341,8 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Images");
 
                     b.Navigation("OrderItems");
+
+                    b.Navigation("ProductFeatures");
 
                     b.Navigation("Translations");
                 });

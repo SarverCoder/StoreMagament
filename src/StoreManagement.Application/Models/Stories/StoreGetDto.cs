@@ -19,6 +19,12 @@ public class StoreGetDto
     public string? WorkingTime { get; set; }
     public string? Guarantee { get; set; }
 
+    public bool? IsDelivery { get; set; }
+    public bool? IsReturn { get; set; }
+    public int? ReturnDays { get; set; }
+    public string? Description { get; set; }
+
+
     public double? Latitude { get; set; }   // Kenglik (X)
     public double? Longitude { get; set; }  // Uzunlik (Y)
 

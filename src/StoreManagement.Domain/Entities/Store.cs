@@ -28,6 +28,14 @@ public class Store : Auditable
     public string? WorkingTime { get; set; }
     public string? Guarantee { get; set; }
 
+
+    public bool? IsDelivery { get; set; }
+    public bool? IsReturn { get; set; }
+    public int? ReturnDays { get; set; }
+    public string? Description { get; set; }    
+
+
+
         
 
     // Yangi balans va tarif xususiy    atlari

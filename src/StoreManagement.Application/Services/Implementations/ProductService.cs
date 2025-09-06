@@ -7,6 +7,7 @@ using StoreManagement.Domain.Entities;
 using StoreManagement.Domain.Exceptions;
 using System.Text.Json;
 using StoreManagement.Application.Models;
+using StoreManagement.Application.Models.Products.ProductFeatures;
 
 
 namespace StoreManagement.Application.Services.Implementations;
@@ -36,10 +37,19 @@ public class ProductService : IProductService
                 PropertyNameCaseInsensitive = true
             });
 
+        var featuresDto = JsonSerializer.Deserialize<List<ProductFeatureRequestDto>>(productDto.Features,
+            new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+
         if (translationsDto == null || !translationsDto.Any())
             throw new ValidationException("Translations data is required.");
 
+
         var translations = _mapper.Map<List<ProductTranslation>>(translationsDto);
+        var features = _mapper.Map<List<ProductFeature>>(featuresDto);
+
 
         var product = new Product
         {
@@ -55,6 +65,7 @@ public class ProductService : IProductService
             StoreId = productDto.StoreId,
             Guarantee = productDto.Guarantee,
             Translations = translations,
+            ProductFeatures = features,
             Images = new List<Image>()
         };
         // Unikallikni tekshirish
@@ -101,14 +112,18 @@ public class ProductService : IProductService
                 .Where(p => p.Id == id)
                 .Include(p => p.Images)
                 .Include(p => p.Translations)
+                .Include(x => x.ProductFeatures)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync();
         }
         else
         {
             product = await _context.Products
-                .Where(p => p.Id == id && p.Translations.Any(t => t.Language == language))
+                .Where(p => p.Id == id && p.Translations.Any(t => t.Language == language) && p.ProductFeatures.Any(t => t.Language == language))
                 .Include(p => p.Translations)
                 .Include(p => p.Images)
+                .Include(x => x.ProductFeatures)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync();
         }
 
@@ -137,14 +152,18 @@ public class ProductService : IProductService
                 .Where(p => p.StoreId == storeId)
                 .Include(p => p.Images)
                 .Include(p => p.Translations)
+                .Include(x => x.ProductFeatures)
+                .AsSplitQuery()
                 .ToListAsync();
         }
         else
         {
             products = await _context.Products
-                 .Where(p => p.StoreId == storeId && p.Translations.Any(t => t.Language == language))
+                 .Where(p => p.StoreId == storeId && p.Translations.Any(t => t.Language == language) && p.ProductFeatures.Any(t => t.Language == language))
                  .Include(p => p.Translations)
                  .Include(p => p.Images)
+                 .Include(x => x.ProductFeatures)
+                 .AsSplitQuery()
                  .ToListAsync();
         }
 
@@ -168,6 +187,7 @@ public class ProductService : IProductService
         var existingProduct = await _context.Products
         .Include(p => p.Images)
         .Include(p => p.Translations)
+        .Include(x => x.ProductFeatures)
         .FirstOrDefaultAsync(p => p.Id == id);
 
         if (existingProduct == null)
@@ -180,7 +200,13 @@ public class ProductService : IProductService
             });
 
         if (translationsDto == null || !translationsDto.Any())
-            throw new Domain.Exceptions.ValidationException("Translations data is required.");
+            throw new ValidationException("Translations data is required.");
+
+        var featuresDto = JsonSerializer.Deserialize<List<ProductFeatureRequestDto>>(productDto.Features,
+            new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
 
         // Unikallikni tekshirish
         foreach (var translation in translationsDto)
@@ -193,7 +219,7 @@ public class ProductService : IProductService
                         t.ProductName.ToLower() == translation.ProductName.ToLower()));
 
             if (duplicate)
-                throw new Domain.Exceptions.ValidationException($"Another product with name '{translation.ProductName}' already exists in language '{translation.Language}'.");
+                throw new ValidationException($"Another product with name '{translation.ProductName}' already exists in language '{translation.Language}'.");
         }
 
         // Oddiy maydonlarni update qilish (AutoMapper bilan)
@@ -222,7 +248,8 @@ public class ProductService : IProductService
                     Language = dtoTranslation.Language,
                     ProductName = dtoTranslation.ProductName,
                     ProductDescription = dtoTranslation.ProductDescription,
-                    CategoryName = dtoTranslation.CategoryName
+                    CategoryName = dtoTranslation.CategoryName,
+                    Material = dtoTranslation.Material
                 };
                 existingProduct.Translations.Add(newTranslation);
             }
@@ -235,6 +262,7 @@ public class ProductService : IProductService
                     existingTranslation.ProductName = dtoTranslation.ProductName;
                     existingTranslation.ProductDescription = dtoTranslation.ProductDescription;
                     existingTranslation.CategoryName = dtoTranslation.CategoryName;
+                    existingTranslation.Material = dtoTranslation.Material;
                 }
                 else
                 {
@@ -243,9 +271,45 @@ public class ProductService : IProductService
                         Language = dtoTranslation.Language,
                         ProductName = dtoTranslation.ProductName,
                         ProductDescription = dtoTranslation.ProductDescription,
-                        CategoryName = dtoTranslation.CategoryName
+                        CategoryName = dtoTranslation.CategoryName,
+                        Material = dtoTranslation.Material
+
                     };
                     existingProduct.Translations.Add(newTranslation);
+                }
+            }
+        }
+
+        // ✅ ProductFeatures boshqarish (xuddi Translations kabi)
+        var dtoFeatureIds = featuresDto
+            .Where(f => f.Id != null && f.Id != 0)
+            .Select(f => f.Id!.Value)
+            .ToList();
+
+        var featuresToRemove = existingProduct.ProductFeatures
+            .Where(f => !dtoFeatureIds.Contains(f.Id))
+            .ToList();
+
+        _context.ProductFeatures.RemoveRange(featuresToRemove);
+
+        foreach (var dtoFeature in featuresDto)
+        {
+            if (dtoFeature.Id == null || dtoFeature.Id == 0)
+            {
+                var newFeature = new ProductFeature
+                {
+                    Language = dtoFeature.Language,
+                    Feature = dtoFeature.Feature
+                };
+                existingProduct.ProductFeatures.Add(newFeature);
+            }
+            else
+            {
+                var existingFeature = existingProduct.ProductFeatures.FirstOrDefault(f => f.Id == dtoFeature.Id);
+                if (existingFeature != null)
+                {
+                    existingFeature.Language = dtoFeature.Language;
+                    existingFeature.Feature = dtoFeature.Feature;
                 }
             }
         }
@@ -274,6 +338,7 @@ public class ProductService : IProductService
         var existingProduct = await _context.Products
             .Include(p => p.Images)
             .Include(p => p.Translations)
+            .Include(x => x.ProductFeatures)
             .FirstOrDefaultAsync(p => p.Id == id);
 
         if (existingProduct == null)
@@ -293,6 +358,12 @@ public class ProductService : IProductService
         if (existingProduct.Translations != null && existingProduct.Translations.Any())
         {
             _context.ProductTranslations.RemoveRange(existingProduct.Translations);
+        }
+
+        // Features ni ochirish 
+        if (existingProduct.ProductFeatures != null && existingProduct.ProductFeatures.Any())
+        {
+            _context.ProductFeatures.RemoveRange(existingProduct.ProductFeatures);
         }
 
         // Product ni o‘chirish
