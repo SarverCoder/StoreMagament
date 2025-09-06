@@ -6,7 +6,6 @@ public class TicketDto
 {
     public long Id { get; set; }
     public string Title { get; set; }
-    public string Message { get; set; }
     public string ServiceType { get; set; }
     public long StoreId { get; set; }
     public long? AssignedToId { get; set; }
@@ -15,5 +14,4 @@ public class TicketDto
     public DateTime? ClosedAt { get; set; }
     public string Status { get; set; }
 
-    public List<TicketMessageDto> TicketMessages { get; set; }
 }

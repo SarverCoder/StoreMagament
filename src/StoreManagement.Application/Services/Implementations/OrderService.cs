@@ -74,7 +74,7 @@ public class OrderService : IOrderService
             ReminingDate = dto.ReminingDate,
             Notes = dto.Notes,
             OrderItems = saleItems,
-
+            Status = dto.Status,
             OrderDate = dto.OrderDate ?? DateTime.UtcNow
         };
 

@@ -9,10 +9,12 @@ public class TicketProfile : Profile
 {
     public TicketProfile()
     {
-        CreateMap<Ticket, TicketDto>()
+        CreateMap<Ticket, TicketWithMessageDto>()
             .ForMember(dest => dest.TicketMessages, opt => opt.MapFrom(x => x.Messages))
             .ReverseMap()
             .ForMember(dest => dest.Messages, opt => opt.MapFrom(src => src.TicketMessages));
+
+        CreateMap<Ticket, TicketDto>();
 
 
         CreateMap<CreateTicketDto, Ticket>();
