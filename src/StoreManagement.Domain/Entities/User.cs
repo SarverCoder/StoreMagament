@@ -15,4 +15,5 @@ public class User : Auditable
     public bool IsActive { get; set; }
     public ICollection<Chat> Chats { get; set; } = new List<Chat>();
     public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
+    public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
 }           

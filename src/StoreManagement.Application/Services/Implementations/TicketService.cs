@@ -25,21 +25,30 @@ public class TicketService : ITicketService
         _hubContext = hubContext;
     }
 
-    public async Task<ApiResult<string>> CreateTicketAsync(CreateTicketDto dto)
+    public async Task<ApiResult<TicketWithMessageDto>> CreateTicketAsync(CreateTicketDto dto)
     {
         // Validation
         if (string.IsNullOrWhiteSpace(dto.Title))
-            return ApiResult<string>.Failure(["Title majburiy maydon"]);
+            return ApiResult<TicketWithMessageDto>.Failure(["Title majburiy maydon"]);
 
         if (string.IsNullOrWhiteSpace(dto.Message))
-            return ApiResult<string>.Failure(["Message majburiy maydon"]);
+            return ApiResult<TicketWithMessageDto>.Failure(["Message majburiy maydon"]);
 
         // Store mavjudligini tekshirish
         var storeExists = await _context.Stores.AnyAsync(s => s.Id == dto.StoreId);
         if (!storeExists)
-            return ApiResult<string>.Failure(["Store topilmadi"]);
+            return ApiResult<TicketWithMessageDto>.Failure(["Store topilmadi"]);
 
         var ticket = _mapper.Map<Ticket>(dto);
+
+        var firstMessage = new TicketMessage()
+        {
+            Message = dto.Message,
+            IsFromStore = true,
+            Ticket = ticket
+        };
+
+        ticket.Messages.Add(firstMessage);
 
         await _context.Tickets.AddAsync(ticket);
         await _context.SaveChangesAsync();
@@ -49,16 +58,16 @@ public class TicketService : ITicketService
             .Reference(t => t.Store)
             .LoadAsync();
 
-        var ticketDto = _mapper.Map<TicketDto>(ticket);
+        var ticketDto = _mapper.Map<TicketWithMessageDto>(ticket);
 
         // Adminlarga signal yuborish
         await _hubContext.Clients.Group("admins")
             .SendAsync("ticket:new", ticketDto);
 
-        return ApiResult<string>.Success($"Ticket muvaffaqiyatli yaratildi. ID: {ticket.Id}");
+        return ApiResult<TicketWithMessageDto>.Success(ticketDto);
     }
 
-    public async Task<TicketDto> GetTicketByIdAsync(long id)
+    public async Task<TicketWithMessageDto> GetTicketByIdAsync(long id)
     {
         var ticket = await _context.Tickets
             .Include(t => t.Store)
@@ -68,7 +77,7 @@ public class TicketService : ITicketService
         if (ticket == null)
             throw new NotFoundException("Ticket not found");
 
-        return _mapper.Map<TicketDto>(ticket);
+        return _mapper.Map<TicketWithMessageDto>(ticket);
     }
 
     public async Task<List<TicketDto>> GetTicketsByStoreIdAsync(long storeId)

@@ -3,7 +3,7 @@ using StoreManagement.Domain.Enums;
 
 namespace StoreManagement.Domain.Entities;
 
-public class Order : BaseEntity
+public class Order : Auditable
 {
     public long CustomerId { get; set; }
     public Customer Customer { get; set; }
@@ -15,7 +15,7 @@ public class Order : BaseEntity
 
     public DateTime OrderDate { get; set; } = DateTime.UtcNow;
     public DateTime? ReadyDate { get; set; }
-    public OrderStatus Status { get; set; } = OrderStatus.Yangi;
+    public OrderStatus Status { get; set; }
 
 
 

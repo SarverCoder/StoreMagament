@@ -1,4 +1,6 @@
-﻿namespace StoreManagement.Application.Models.Orders;
+﻿using StoreManagement.Domain.Enums;
+
+namespace StoreManagement.Application.Models.Orders;
 
 public class CreateOrderDto
 {
@@ -7,7 +9,7 @@ public class CreateOrderDto
     public long StoreId { get; set; }   
     public DateTime? ReadyDate { get; set; }
     public DateTime? OrderDate { get; set; }
-
+    public OrderStatus Status { get; set; }
 
     public decimal AdvancePayment { get; set; }
     public decimal RemainingAmount { get; set; }

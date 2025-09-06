@@ -42,4 +42,5 @@ public class Store : Auditable
     public ICollection<Employee> Employees { get; set; } = new List<Employee>();
     public ICollection<StoreTariff> StoreTariffs { get; set; } = new List<StoreTariff>();
     public ICollection<Ticket> Tickets { get; set; } = new List<Ticket>();
+    public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
 }

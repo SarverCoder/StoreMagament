@@ -7,7 +7,6 @@ public class Ticket : Auditable
 {
 
     public string Title { get; set; }                // Ticket mavzusi (masalan: "To‘lov ishlamadi")
-    public string Message { get; set; }              // Asosiy murojaat matni
     public string ServiceType { get; set; }         // Xizmat turi (Texnik / Abonent bo‘limi)
     public long StoreId { get; set; }
     public long? AssignedToId { get; set; }

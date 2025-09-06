@@ -144,6 +144,68 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("ChatMessages");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Conversation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ProductId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StoreId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Conversations");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.ConversationMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("ConversationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsFromStore")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.ToTable("ConversationMessages");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.Property<long>("Id")
@@ -384,6 +446,9 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<decimal>("AdvancePayment")
                         .HasColumnType("numeric");
 
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<long>("CustomerId")
                         .HasColumnType("bigint");
 
@@ -422,6 +487,9 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("numeric");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
@@ -804,10 +872,6 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<long?>("EmployeeId")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("Message")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<string>("ServiceType")
                         .IsRequired()
                         .HasColumnType("text");
@@ -941,6 +1005,42 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("Chat");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Conversation", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
+
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany("Conversations")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StoreManagement.Domain.Entities.User", "User")
+                        .WithMany("Conversations")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Store");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.ConversationMessage", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
@@ -1173,6 +1273,11 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Messages");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Conversation", b =>
+                {
+                    b.Navigation("Messages");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Orders");
@@ -1205,6 +1310,8 @@ namespace StoreManagement.DataAccess.Migrations
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Store", b =>
                 {
+                    b.Navigation("Conversations");
+
                     b.Navigation("Customers");
 
                     b.Navigation("Employees");
@@ -1231,6 +1338,8 @@ namespace StoreManagement.DataAccess.Migrations
             modelBuilder.Entity("StoreManagement.Domain.Entities.User", b =>
                 {
                     b.Navigation("Chats");
+
+                    b.Navigation("Conversations");
 
                     b.Navigation("Favorites");
                 });
