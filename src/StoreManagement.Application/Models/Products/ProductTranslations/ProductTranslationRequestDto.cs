@@ -10,5 +10,6 @@ public class ProductTranslationRequestDto
 
     public string ProductDescription { get; set; }
     public string CategoryName { get; set; }
+    public string? Material { get; set; }
 
 }
