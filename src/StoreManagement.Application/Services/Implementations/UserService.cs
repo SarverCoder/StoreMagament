@@ -132,6 +132,11 @@ public class UserService : IUserService
         if (httpContext == null || httpContext.User.Identity?.IsAuthenticated != true)
             return ApiResult<CurrentUserDto>.Failure(new[] { "User is not authenticated" });
 
+        // user_type claimni tekshiramiz
+        var userType = httpContext.User.FindFirst(CustomClaimNames.UserType)?.Value;
+        if (userType != "User")
+            throw new ForbiddenException("You are not allowed to access this resource");
+
         // JWT token ichidan userId claimni olamiz
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier);
         if (userIdClaim == null)

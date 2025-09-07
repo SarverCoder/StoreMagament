@@ -188,6 +188,10 @@ public class AdminService : IAdminService
         if (httpContext == null || httpContext.User.Identity?.IsAuthenticated != true)
             return ApiResult<CurrentAdminDto>.Failure(new[] { "User is not authenticated" });
 
+        var userType = httpContext.User.FindFirst(CustomClaimNames.UserType)?.Value;
+        if (userType != "Admin")
+            throw new ForbiddenException("You are not allowed to access this resource");
+
         // JWT token ichidagi userId claimni olamiz
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier);
         if (userIdClaim == null)

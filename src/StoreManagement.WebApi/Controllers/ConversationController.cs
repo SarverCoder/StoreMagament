@@ -49,13 +49,13 @@ public class ConversationController : ControllerBase
         return Ok(await _conversationService.GetAllConversationsAsync());
     }
 
-    [HttpGet("{userId}")]
+    [HttpGet("users/{userId}")]
     public async Task<IActionResult> GetAllConversationsByUserId(long userId)
     {
         return Ok(await _conversationService.GetConversationsByUserIdAsync(userId));
     }
 
-    [HttpGet("{storeId}")]
+    [HttpGet("store/{storeId}")]
     public async Task<IActionResult> GetAllConversationsByStoreId(long storeId)
     {
         return Ok(await _conversationService.GetConversationsByStoreIdAsync(storeId));

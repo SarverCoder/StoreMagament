@@ -1,12 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using StoreManagement.Application.Helpers.GenerateJwt;
 using StoreManagement.Application.Helpers.PasswordHasher;
 using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Auths;
 using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
+using StoreManagement.Domain.Exceptions;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
 
 namespace StoreManagement.Application.Services.Implementations;
 
@@ -156,6 +157,10 @@ public class AuthService : IAuthService
 
         if (httpContext == null || httpContext.User.Identity?.IsAuthenticated != true)
             return ApiResult<CurrentEmployeeDto>.Failure(["User is not authenticated"]);
+
+        var userType = httpContext.User.FindFirst(CustomClaimNames.UserType)?.Value;
+        if (userType != "Employee")
+            throw new ForbiddenException("You are not allowed to access this resource");
 
         // JWT token ichidagi userId claimni olamiz
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier);

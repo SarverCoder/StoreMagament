@@ -27,6 +27,7 @@ public class JwtTokenHandler : IJwtTokenHandler
             new Claim(ClaimTypes.Name, user.UserName), 
             new Claim(ClaimTypes.MobilePhone, user.PhoneNumber),
             new Claim(ClaimTypes.Role, user.EmployeeRole.ToString()),
+            new Claim(CustomClaimNames.UserType, "Employee"),
             new Claim("StoreId", user.StoreId.ToString())
         };
 
@@ -52,6 +53,7 @@ public class JwtTokenHandler : IJwtTokenHandler
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.UserName),
             new Claim(ClaimTypes.MobilePhone, user.PhoneNumber),
+            new Claim(CustomClaimNames.UserType, "Admin"),
             new Claim(ClaimTypes.Role, user.AdminRole.ToString())
         };
 
@@ -77,6 +79,7 @@ public class JwtTokenHandler : IJwtTokenHandler
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.FullName),
             new Claim(ClaimTypes.MobilePhone, user.PhoneNumber),
+            new Claim(CustomClaimNames.UserType, "User"),
             new Claim(ClaimTypes.Role, user.UserRole.ToString())
         };
 
