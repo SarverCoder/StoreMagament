@@ -16,4 +16,5 @@ public class User : Auditable
     public ICollection<Chat> Chats { get; set; } = new List<Chat>();
     public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
     public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
+    public ICollection<ProductRating> ProductRatings { get; set; } = new List<ProductRating>();
 }           

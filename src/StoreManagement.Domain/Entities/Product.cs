@@ -26,4 +26,5 @@ public class Product : Auditable
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     public ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
     public ICollection<ProductFeature> ProductFeatures { get; set; } = new List<ProductFeature>();
+    public ICollection<ProductRating> ProductRatings { get; set; } = new List<ProductRating>();
 }

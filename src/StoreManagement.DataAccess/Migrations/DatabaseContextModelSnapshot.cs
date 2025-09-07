@@ -658,6 +658,44 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("ProductFeatures");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.ProductRating", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SellerReply")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ProductRatings");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.ProductTranslation", b =>
                 {
                     b.Property<long>("Id")
@@ -1235,6 +1273,25 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.ProductRating", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Product", "Product")
+                        .WithMany("ProductRatings")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StoreManagement.Domain.Entities.User", "User")
+                        .WithMany("ProductRatings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.ProductTranslation", b =>
                 {
                     b.HasOne("StoreManagement.Domain.Entities.Product", "Product")
@@ -1368,6 +1425,8 @@ namespace StoreManagement.DataAccess.Migrations
 
                     b.Navigation("ProductFeatures");
 
+                    b.Navigation("ProductRatings");
+
                     b.Navigation("Translations");
                 });
 
@@ -1405,6 +1464,8 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Conversations");
 
                     b.Navigation("Favorites");
+
+                    b.Navigation("ProductRatings");
                 });
 #pragma warning restore 612, 618
         }

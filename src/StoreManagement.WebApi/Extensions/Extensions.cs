@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StoreManagement.Application.Options;
+using StoreManagement.WebApi.BackgroundJob;
 
 namespace StoreManagement.WebApi.Extensions;
 
@@ -20,12 +21,15 @@ public static class Extensions
         
         services.AddSignalR();
 
+        services.AddBackgroundJobs();
+
         return services;
     }
 
     public static void AddOptions(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<JwtOption>(configuration.GetSection("JwtOption"));
+        services.Configure<SmsOption>(configuration.GetSection("SmsOption"));
     }
 
     public static void AddAuth(this IServiceCollection serviceCollection, IConfiguration configuration)
@@ -105,5 +109,8 @@ public static class Extensions
         });
     }
 
-
+    public static void AddBackgroundJobs(this IServiceCollection services)
+    {
+        
+    }
 }
