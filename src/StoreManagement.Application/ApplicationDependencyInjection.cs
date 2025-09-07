@@ -45,6 +45,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IChatService, ChatService>();
         services.AddScoped<IFavoriteService, FavoriteService>();
         services.AddScoped<IConversationService, ConversationService>();
+        services.AddScoped<IRatingService, RatingService>();
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {
