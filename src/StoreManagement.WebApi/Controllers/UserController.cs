@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StoreManagement.Application.Models.Users;
 using StoreManagement.Application.Services;
 
@@ -46,7 +47,13 @@ public class UserController : ControllerBase
         return Ok(await _userService.UpdateUserAsync(id, dto));
     }
 
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> Me()
+    {
+        var result = await _userService.GetCurrentUserAsync();
 
-
+        return Ok(result);
+    }
 
 }

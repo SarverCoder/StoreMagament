@@ -9,6 +9,6 @@ public interface IAuthService
     Task<ApiResult<LoginResponseDto>> LoginAsync(LoginDto model);
     Task<ApiResult<TokenDto>> RefreshTokenAsync(string refreshToken);
     Task<ApiResult<string>> ChangePasswordAsync(ChangePasswordDto dto);
-    Task<ApiResult<CurrentUserDto>> GetCurrentUserAsync();
+    Task<ApiResult<CurrentEmployeeDto>> GetCurrentUserAsync();
 
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StoreManagement.Application.Models.Admins;
 using StoreManagement.Application.Services;
 
@@ -62,5 +63,12 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> DeleteAdmin(long id)
     {
         return Ok(await _adminService.DeleteAdminAsync(id));
+    }
+
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> AuthMe()
+    {
+        return Ok(await _adminService.GetCurrentUserAsync());
     }
 }

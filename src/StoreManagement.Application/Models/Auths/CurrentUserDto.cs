@@ -1,8 +1,6 @@
-﻿using StoreManagement.Domain.Enums;
+﻿namespace StoreManagement.Application.Models.Auths;
 
-namespace StoreManagement.Application.Models.Auths;
-
-public class CurrentUserDto
+public class CurrentEmployeeDto
 {
     public long Id { get; set; }
     public string FullName { get; set; }
@@ -10,4 +8,9 @@ public class CurrentUserDto
     public string PhoneNumber { get; set; }
     public DateOnly DateOfBirth { get; set; }
     public string RoleType { get; set; }
+    public decimal? Salary { get; set; }
+    public decimal? Precent { get; set; }
+    public bool IsGlobalAdmin { get; set; }
+    public long StoreId { get; set; }
+    public DateTime CreatedAt { get; set; } 
 }

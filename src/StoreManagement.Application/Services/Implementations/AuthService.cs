@@ -1,12 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using StoreManagement.Application.Helpers.GenerateJwt;
 using StoreManagement.Application.Helpers.PasswordHasher;
 using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Auths;
 using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
+using StoreManagement.Domain.Exceptions;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
 
 namespace StoreManagement.Application.Services.Implementations;
 
@@ -150,34 +151,43 @@ public class AuthService : IAuthService
         return ApiResult<string>.Success("Password changed successfully");
     }
 
-    public async Task<ApiResult<CurrentUserDto>> GetCurrentUserAsync()
+    public async Task<ApiResult<CurrentEmployeeDto>> GetCurrentUserAsync()
     {
         var httpContext = _httpContextAccessor.HttpContext;
 
         if (httpContext == null || httpContext.User.Identity?.IsAuthenticated != true)
-            return ApiResult<CurrentUserDto>.Failure(["User is not authenticated"]);
+            return ApiResult<CurrentEmployeeDto>.Failure(["User is not authenticated"]);
+
+        var userType = httpContext.User.FindFirst(CustomClaimNames.UserType)?.Value;
+        if (userType != "Employee")
+            throw new ForbiddenException("You are not allowed to access this resource");
 
         // JWT token ichidagi userId claimni olamiz
         var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier);
         if (userIdClaim == null)
-            return ApiResult<CurrentUserDto>.Failure(["Invalid token"]);
+            return ApiResult<CurrentEmployeeDto>.Failure(["Invalid token"]);
 
         var userId = long.Parse(userIdClaim.Value);
 
         var employee = await _context.Employees.FindAsync(userId);
         if (employee == null)
-            return ApiResult<CurrentUserDto>.Failure(["User not found"]);
+            return ApiResult<CurrentEmployeeDto>.Failure(["User not found"]);
 
-        var response = new CurrentUserDto
+        var response = new CurrentEmployeeDto
         {
             Id = employee.Id,
             FullName = employee.FullName,
             UserName = employee.UserName,
             PhoneNumber = employee.PhoneNumber,
             DateOfBirth = employee.DateOfBirth,
-            RoleType = employee.EmployeeRole.ToString()
+            RoleType = employee.EmployeeRole.ToString(),
+            Salary = employee.Salary,
+            Precent = employee.Precent,
+            IsGlobalAdmin = employee.IsGlobalAdmin,
+            StoreId = employee.StoreId,
+            CreatedAt = employee.HireDate
         };
 
-        return ApiResult<CurrentUserDto>.Success(response);
+        return ApiResult<CurrentEmployeeDto>.Success(response);
     }
 }

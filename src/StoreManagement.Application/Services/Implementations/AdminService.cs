@@ -7,6 +7,8 @@ using StoreManagement.Application.Models.Admins;
 using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
 using StoreManagement.Domain.Exceptions;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 
 namespace StoreManagement.Application.Services.Implementations;
 
@@ -16,16 +18,19 @@ public class AdminService : IAdminService
     private readonly IMapper _mapper;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenHandler _jwtTokenHandler;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
     public AdminService(DatabaseContext context,
         IMapper mapper,
         IPasswordHasher passwordHasher,
-        IJwtTokenHandler jwtTokenHandler1)
+        IJwtTokenHandler jwtTokenHandler1,
+        IHttpContextAccessor httpContextAccessor)
     {
         _context = context;
         _mapper = mapper;
         _passwordHasher = passwordHasher;
         _jwtTokenHandler = jwtTokenHandler1;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<AdminResponseDto> LoginAsync(AdminLoginDto loginDto)
@@ -174,5 +179,40 @@ public class AdminService : IAdminService
         await _context.SaveChangesAsync();
 
         return ApiResult<string>.Success("Admin deleted");
+    }
+
+    public async Task<ApiResult<CurrentAdminDto>> GetCurrentUserAsync()
+    {
+        var httpContext = _httpContextAccessor.HttpContext;
+
+        if (httpContext == null || httpContext.User.Identity?.IsAuthenticated != true)
+            return ApiResult<CurrentAdminDto>.Failure(new[] { "User is not authenticated" });
+
+        var userType = httpContext.User.FindFirst(CustomClaimNames.UserType)?.Value;
+        if (userType != "Admin")
+            throw new ForbiddenException("You are not allowed to access this resource");
+
+        // JWT token ichidagi userId claimni olamiz
+        var userIdClaim = httpContext.User.FindFirst(ClaimTypes.NameIdentifier);
+        if (userIdClaim == null)
+            return ApiResult<CurrentAdminDto>.Failure(new[] { "Invalid token" });
+
+        var userId = long.Parse(userIdClaim.Value);
+
+        var admin = await _context.Admins.FindAsync(userId);
+        if (admin == null)
+            return ApiResult<CurrentAdminDto>.Failure(new[] { "User not found" });
+
+        var response = new CurrentAdminDto
+        {
+            Id = admin.Id,
+            FullName = admin.FullName,
+            UserName = admin.UserName,
+            PhoneNumber = admin.PhoneNumber,
+            AdminRole = admin.AdminRole,
+            IsActive = admin.IsActive
+        };
+
+        return ApiResult<CurrentAdminDto>.Success(response);
     }
 }
