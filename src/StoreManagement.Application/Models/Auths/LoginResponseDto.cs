@@ -1,4 +1,6 @@
-﻿namespace StoreManagement.Application.Models.Auths;
+﻿using StoreManagement.Domain.Enums;
+
+namespace StoreManagement.Application.Models.Auths;
 
 public class LoginResponseDto
 {
@@ -8,7 +10,7 @@ public class LoginResponseDto
     public string PhoneNumber { get; set; }
     public DateOnly DateOfBirth { get; set; }
     public long StoreId { get; set; }
-    public string RoleType { get; set; }
+    public EmployeeRole RoleType { get; set; }
     public string AccessToken { get; set; }
     public string RefreshToken { get; set; }
 

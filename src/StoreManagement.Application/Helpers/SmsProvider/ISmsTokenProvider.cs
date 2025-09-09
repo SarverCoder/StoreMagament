@@ -1,6 +1,6 @@
-﻿namespace StoreManagement.Application.Services;
+﻿namespace StoreManagement.Application.Helpers.SmsProvider;
 
-public interface ISmsTokenService
+public interface ISmsTokenProvider
 {
     Task<string> GetValidTokenAsync();
     Task<string> RefreshTokenAsync();

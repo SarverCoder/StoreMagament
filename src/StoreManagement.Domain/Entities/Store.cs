@@ -32,11 +32,11 @@ public class Store : Auditable
     public bool? IsDelivery { get; set; }
     public bool? IsReturn { get; set; }
     public int? ReturnDays { get; set; }
-    public string? Description { get; set; }    
+    public string? Description { get; set; }
 
 
+    public bool AutoPaymentEnabled { get; set; } = false;
 
-        
 
     // Yangi balans va tarif xususiy    atlari
     public decimal Balance { get; set; } = 0;  // Do'kon balansi
@@ -51,4 +51,6 @@ public class Store : Auditable
     public ICollection<StoreTariff> StoreTariffs { get; set; } = new List<StoreTariff>();
     public ICollection<Ticket> Tickets { get; set; } = new List<Ticket>();
     public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
+    public ICollection<SmsHistory> SmsHistories { get; set; } = new List<SmsHistory>();
+    public ICollection<BalanceTransaction> BalanceTransactions { get; set; } = new List<BalanceTransaction>();
 }
