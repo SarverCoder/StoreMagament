@@ -35,8 +35,6 @@ public class Store : Auditable
     public string? Description { get; set; }
 
 
-    public bool AutoPaymentEnabled { get; set; } = false;
-
 
     // Yangi balans va tarif xususiy    atlari
     public decimal Balance { get; set; } = 0;  // Do'kon balansi
