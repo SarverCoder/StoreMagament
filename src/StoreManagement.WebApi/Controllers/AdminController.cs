@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using StoreManagement.Application.Helpers.SmsProvider;
 using StoreManagement.Application.Models.Admins;
 using StoreManagement.Application.Services;
 
@@ -10,10 +11,12 @@ namespace StoreManagement.WebApi.Controllers;
 public class AdminController : ControllerBase
 {
     private readonly IAdminService _adminService;
+    private readonly ISmsProvider _smsProvider;
 
-    public AdminController(IAdminService adminService)
+    public AdminController(IAdminService adminService, ISmsProvider smsProvider)
     {
         _adminService = adminService;
+        _smsProvider = smsProvider;
     }
 
     [HttpPost("login-admin")]
@@ -70,5 +73,21 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> AuthMe()
     {
         return Ok(await _adminService.GetCurrentUserAsync());
+    }
+
+    [HttpPost("sms-send")]
+    public async Task<IActionResult> SmsSend(AdminRequestSmsDto dto)
+    {
+        var result = await _smsProvider.SendSmsAsync(dto.phone_number, dto.message);
+
+        return Ok(result.id);
+    }
+
+    [HttpPost("sms-batch")]
+    public async Task<IActionResult> SmsBatch(AdminRequestBatchDto dto)
+    {
+        var result = await _smsProvider.SendSmsBatchAsync(dto.messages, 3);
+
+        return Ok(result.id);
     }
 }

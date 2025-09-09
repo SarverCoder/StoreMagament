@@ -115,6 +115,6 @@ public static class Extensions
 
     public static void AddBackgroundJobs(this IServiceCollection services)
     {
-        
+        services.AddHostedService<StoreTariffManagementService>();
     }
 }
