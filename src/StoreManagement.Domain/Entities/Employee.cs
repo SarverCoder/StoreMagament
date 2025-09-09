@@ -24,5 +24,6 @@ public class Employee : BaseEntity
 
     public ICollection<Order> Orders { get; set; } = new List<Order>();
     public ICollection<Ticket> Feedbacks { get; set; } = new List<Ticket>();
+    public ICollection<SmsHistory> SmsHistories { get; set; } = new List<SmsHistory>();
 }
 

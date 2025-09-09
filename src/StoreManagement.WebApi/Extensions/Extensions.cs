@@ -21,6 +21,10 @@ public static class Extensions
         
         services.AddSignalR();
 
+        services.AddMemoryCache();
+
+        services.AddLogging();
+
         services.AddBackgroundJobs();
 
         return services;

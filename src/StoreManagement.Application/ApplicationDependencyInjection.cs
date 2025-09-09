@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StoreManagement.Application.Helpers.GenerateJwt;
 using StoreManagement.Application.Helpers.PasswordHasher;
+using StoreManagement.Application.Helpers.SmsProvider;
 using StoreManagement.Application.Services;
 using StoreManagement.Application.Services.Implementations;
 
@@ -16,14 +17,13 @@ public static class ApplicationDependencyInjection
 
         services.RegisterAutoMapper();
 
+        services.AddHttpServices();
+
         return services;
     }
 
     private static void AddServices(this IServiceCollection services, IWebHostEnvironment env)
     {
-        
-
-
         services.AddScoped<IStoreService, StoreService>();
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IImageService, ImageService>();
@@ -46,10 +46,19 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IFavoriteService, FavoriteService>();
         services.AddScoped<IConversationService, ConversationService>();
         services.AddScoped<IRatingService, RatingService>();
+        services.AddScoped<ISmsTokenProvider, SmsTokenProvider>();
+        services.AddScoped<ISmsProvider, SmsProvider>();
+
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
     {
         services.AddAutoMapper(typeof(IStoreService));
+    }
+
+    private static void AddHttpServices(this IServiceCollection services)
+    {
+        services.AddHttpClient<SmsTokenProvider>();
+        services.AddHttpClient<SmsProvider>();
     }
 
 }

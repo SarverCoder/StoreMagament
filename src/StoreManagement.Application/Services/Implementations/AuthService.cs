@@ -51,7 +51,8 @@ public class AuthService : IAuthService
             PasswordSalt = salt,
             DateOfBirth = model.DateOfBirth,
             IsGlobalAdmin = model.IsGlobalAdmin,
-            StoreId = model.StoreId
+            StoreId = model.StoreId,
+            EmployeeRole = model.EmployeeStatus
         };
 
         await _context.AddAsync(employee);
@@ -84,7 +85,7 @@ public class AuthService : IAuthService
             PhoneNumber = user.PhoneNumber,
             DateOfBirth = user.DateOfBirth,
             StoreId = user.StoreId,
-            RoleType = user.EmployeeRole.ToString(),
+            RoleType = user.EmployeeRole,
             AccessToken = accessToken,
             RefreshToken = refreshToken,
 
@@ -180,7 +181,7 @@ public class AuthService : IAuthService
             UserName = employee.UserName,
             PhoneNumber = employee.PhoneNumber,
             DateOfBirth = employee.DateOfBirth,
-            RoleType = employee.EmployeeRole.ToString(),
+            RoleType = employee.EmployeeRole,
             Salary = employee.Salary,
             Precent = employee.Precent,
             IsGlobalAdmin = employee.IsGlobalAdmin,
