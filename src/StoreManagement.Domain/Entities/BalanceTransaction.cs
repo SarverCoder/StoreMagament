@@ -9,5 +9,6 @@ public class BalanceTransaction : BaseEntity
     public decimal Amount { get; set; }
     public string Description { get; set; }
     public string? PaymentMethod { get; set; } 
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

@@ -15,6 +15,7 @@ public class CreateOrderDto
     public decimal RemainingAmount { get; set; }
     public decimal TotalAmount { get; set; }
 
+    public bool IsAllowSms { get; set; }
     public decimal OriginalAmount { get; set; }
 
     public int ReminingDate { get; set; }

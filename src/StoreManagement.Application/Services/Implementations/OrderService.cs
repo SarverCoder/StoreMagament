@@ -75,6 +75,7 @@ public class OrderService : IOrderService
             Notes = dto.Notes,
             OrderItems = saleItems,
             Status = dto.Status,
+            IsAllowSms = dto.IsAllowSms,
             OrderDate = dto.OrderDate ?? DateTime.UtcNow
         };
 

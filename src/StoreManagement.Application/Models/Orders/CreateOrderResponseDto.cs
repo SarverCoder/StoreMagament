@@ -9,6 +9,7 @@ public class CreateOrderResponseDto
     public string Status { get; set; }
     public string CustomerName { get; set; }
     public string CustomerPhone { get; set; }
+    public bool IsAllowSms { get; set; }
     public decimal TotalAmount { get; set; }
     public decimal OriginalAmount { get; set; }
     public decimal AdvancePayment { get; set; }
