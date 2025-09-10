@@ -36,7 +36,8 @@ public class DatabaseContext : DbContext
     public DbSet<ConversationMessage> ConversationMessages { get; set; }
     public DbSet<ProductFeature> ProductFeatures { get; set; }
     public DbSet<ProductRating> ProductRatings { get; set; }
-    public DbSet<SmsHistory> SmsHistories { get; set; } 
+    public DbSet<SmsHistory> SmsHistories { get; set; }
+    public DbSet<BalanceTransaction> BalanceTransactions { get; set; }  
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());

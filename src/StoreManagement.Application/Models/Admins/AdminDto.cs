@@ -9,6 +9,7 @@ public class AdminDto
     public string UserName { get; set; }
     public string PhoneNumber { get; set; }
     public bool IsActive { get; set; }
+    public string? PhotoPath { get; set; }
     public int CountStore { get; set; } 
     public AdminRole AdminRole { get; set; }
 }

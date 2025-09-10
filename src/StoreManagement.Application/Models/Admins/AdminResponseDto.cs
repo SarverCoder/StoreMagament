@@ -8,6 +8,7 @@ public class AdminResponseDto
     public string FullName { get; set; }
     public string UserName { get; set; }
     public string PhoneNumber { get; set; }
+    public string? PhotoPath { get; set; }
     public string AdminRole { get; set; }
     public string AccessToken { get; set; }
     public string RefreshToken { get; set; }

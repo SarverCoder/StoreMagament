@@ -19,18 +19,21 @@ public class AdminService : IAdminService
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtTokenHandler _jwtTokenHandler;
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IImageService _imageService;
 
     public AdminService(DatabaseContext context,
         IMapper mapper,
         IPasswordHasher passwordHasher,
         IJwtTokenHandler jwtTokenHandler1,
-        IHttpContextAccessor httpContextAccessor)
+        IHttpContextAccessor httpContextAccessor,
+        IImageService imageService)
     {
         _context = context;
         _mapper = mapper;
         _passwordHasher = passwordHasher;
         _jwtTokenHandler = jwtTokenHandler1;
-        _httpContextAccessor = httpContextAccessor;
+        _httpContextAccessor = httpContextAccessor; 
+        _imageService = imageService;
     }
 
     public async Task<AdminResponseDto> LoginAsync(AdminLoginDto loginDto)
@@ -210,9 +213,29 @@ public class AdminService : IAdminService
             UserName = admin.UserName,
             PhoneNumber = admin.PhoneNumber,
             AdminRole = admin.AdminRole,
-            IsActive = admin.IsActive
+            IsActive = admin.IsActive,
+            PhotoPath = admin.PhotoPath
         };
 
         return ApiResult<CurrentAdminDto>.Success(response);
+    }
+
+    public async Task<ApiResult<string>> UploadPhotoAsync(long id, IFormFile logo)
+    {
+        var admin = await _context.Admins.FirstOrDefaultAsync(x => x.Id == id);
+
+        if (admin is null)
+        {
+            throw new NotFoundException("Admin not found");
+        }
+
+        var res = admin.PhotoPath != null && await _imageService.DeleteAdminPhoto(admin.PhotoPath);
+
+        admin.PhotoPath = await _imageService.UploadAdminPhotoAsync(logo);
+
+        await _context.SaveChangesAsync();
+
+        return ApiResult<string>.Success("Photo successfully uploaded");
+
     }
 }

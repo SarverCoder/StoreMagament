@@ -56,6 +56,9 @@ namespace StoreManagement.DataAccess.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("PhotoPath")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("UpdateAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -66,6 +69,37 @@ namespace StoreManagement.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Admins");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.BalanceTransaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasColumnType("text");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("BalanceTransactions");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Chat", b =>
@@ -1116,6 +1150,17 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.BalanceTransaction", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany("BalanceTransactions")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Chat", b =>
                 {
                     b.HasOne("StoreManagement.Domain.Entities.Admin", "AssignedTo")
@@ -1502,6 +1547,8 @@ namespace StoreManagement.DataAccess.Migrations
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Store", b =>
                 {
+                    b.Navigation("BalanceTransactions");
+
                     b.Navigation("Conversations");
 
                     b.Navigation("Customers");

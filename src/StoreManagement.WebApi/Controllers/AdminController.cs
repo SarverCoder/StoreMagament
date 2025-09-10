@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StoreManagement.Application.Helpers.SmsProvider;
+using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Admins;
+using StoreManagement.Application.Models.Stories;
 using StoreManagement.Application.Services;
 
 namespace StoreManagement.WebApi.Controllers;
@@ -12,12 +14,55 @@ public class AdminController : ControllerBase
 {
     private readonly IAdminService _adminService;
     private readonly ISmsProvider _smsProvider;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public AdminController(IAdminService adminService, ISmsProvider smsProvider)
+    public AdminController(IAdminService adminService, ISmsProvider smsProvider, IHttpContextAccessor httpContextAccessor)
     {
         _adminService = adminService;
         _smsProvider = smsProvider;
+        _httpContextAccessor = httpContextAccessor;
     }
+
+    private string GetBaseUrl()
+    {
+        var request = _httpContextAccessor.HttpContext?.Request;
+        if (request == null)
+            return string.Empty;
+
+        return $"{request.Scheme}://{request.Host}";
+    }
+
+
+    private void SetImagesBaseUrl(AdminDto admin)
+    {
+        if (admin?.PhotoPath == null)
+            return;
+
+        var baseUrl = GetBaseUrl();
+
+        admin.PhotoPath = $"{baseUrl}{admin.PhotoPath}";
+
+    }
+
+    private void SetImagesBaseUrl(IEnumerable<AdminDto> admin)
+    {
+        if (admin == null)
+            return;
+
+        foreach (var item in admin)
+            SetImagesBaseUrl(item);
+    }
+
+    private void SetImagesBaseUrl(ApiResult<CurrentAdminDto> admin)
+    {
+        if (admin.Result.PhotoPath == null)
+            return;
+
+        var baseUrl = GetBaseUrl();
+
+        admin.Result.PhotoPath = $"{baseUrl}{admin.Result.PhotoPath}";
+    }
+
 
     [HttpPost("login-admin")]
     public async Task<IActionResult> LoginAdmin(AdminLoginDto dto)
@@ -47,13 +92,21 @@ public class AdminController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetAdminById(long id)
     {
-        return Ok(await _adminService.GetAdminById(id));
+        var result = await _adminService.GetAdminById(id);
+
+        SetImagesBaseUrl(result);
+
+        return Ok(result);
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAdmins()
     {
-        return Ok(await _adminService.GetAllAdminsAsync());
+        var result = await _adminService.GetAllAdminsAsync();
+
+        SetImagesBaseUrl(result);
+
+        return Ok(result);
     }
 
     [HttpPut("{id}")]
@@ -68,11 +121,21 @@ public class AdminController : ControllerBase
         return Ok(await _adminService.DeleteAdminAsync(id));
     }
 
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> UploadAdminPhoto(long id, IFormFile photo)
+    {
+        return Ok(await _adminService.UploadPhotoAsync(id, photo));
+    }
+
     [HttpGet("me")]
     [Authorize]
     public async Task<IActionResult> AuthMe()
     {
-        return Ok(await _adminService.GetCurrentUserAsync());
+        var result = await _adminService.GetCurrentUserAsync();
+
+        SetImagesBaseUrl(result);
+
+        return Ok();
     }
 
     [HttpPost("sms-send")]
