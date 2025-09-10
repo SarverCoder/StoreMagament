@@ -34,6 +34,7 @@ public static class Extensions
     {
         services.Configure<JwtOption>(configuration.GetSection("JwtOption"));
         services.Configure<SmsOption>(configuration.GetSection("SmsOption"));
+        services.Configure<ClickPaymentSettings>(configuration.GetSection("ClickPaymentSettings"));
     }
 
     public static void AddAuth(this IServiceCollection serviceCollection, IConfiguration configuration)
