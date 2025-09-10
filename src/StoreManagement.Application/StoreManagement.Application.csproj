@@ -23,7 +23,6 @@
 	<ItemGroup>
 	  <Folder Include="Models\Images\" />
 	  <Folder Include="Models\Reports\" />
-	  <Folder Include="Options\" />
 	</ItemGroup>
 
 </Project>

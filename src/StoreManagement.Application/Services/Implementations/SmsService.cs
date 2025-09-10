@@ -114,7 +114,7 @@ public class SmsService : ISmsService
         // ✅ Provider orqali yuborish
         var response = await _smsProvider.SendSmsAsync(dto.mobile_phone, dto.message);
 
-        
+        await Task.Delay(TimeSpan.FromSeconds(2));
 
         var smsStatus = await _smsProvider.GetSmsStatusAsync(response.id);
 

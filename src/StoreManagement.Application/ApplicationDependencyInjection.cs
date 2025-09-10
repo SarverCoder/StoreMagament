@@ -48,6 +48,8 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IRatingService, RatingService>();
         services.AddScoped<ISmsTokenProvider, SmsTokenProvider>();
         services.AddScoped<ISmsProvider, SmsProvider>();
+        services.AddScoped<ITransactionService, TransactionService>();
+        services.AddScoped<IPaymentSystemService, PaymentSystemService>();
 
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
@@ -59,6 +61,7 @@ public static class ApplicationDependencyInjection
     {
         services.AddHttpClient<SmsTokenProvider>();
         services.AddHttpClient<SmsProvider>();
+        services.AddHttpClient<PaymentSystemService>();
     }
 
 }
