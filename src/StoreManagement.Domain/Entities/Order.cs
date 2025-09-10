@@ -12,6 +12,7 @@ public class Order : Auditable
     public long? StoreId { get; set; }
     public Store Store { get; set; }
 
+    public bool IsAllowSms { get; set; } = false;    
 
     public DateTime OrderDate { get; set; } = DateTime.UtcNow;
     public DateTime? ReadyDate { get; set; }
