@@ -10,4 +10,6 @@ public interface IImageService
     public Task<bool> DeleteImageAsync(long imageId);
     public Task<string> UploadLogoAsync(IFormFile file);
     public Task<bool> DeleteLogoAsync(string logo);
+    Task<string> UploadAdminPhotoAsync(IFormFile file);
+    Task<bool> DeleteAdminPhoto(string photo);
 }

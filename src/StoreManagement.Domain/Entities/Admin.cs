@@ -10,6 +10,7 @@ public class Admin : Auditable
     public string PhoneNumber { get; set; }
     public string PasswordHash { get; set; }
     public string PasswordSalt { get; set; }
+    public string? PhotoPath { get; set; }
     public AdminRole AdminRole { get; set; }
     public bool IsActive { get; set; } = true;  
     public ICollection<Store> Stores { get; set; }  = new List<Store>();
