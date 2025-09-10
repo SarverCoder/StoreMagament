@@ -493,6 +493,9 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<long?>("EmployeeId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsAllowSms")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
