@@ -8,9 +8,6 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 {
     public void Configure(EntityTypeBuilder<Payment> builder)
     {
-        builder.HasOne(e => e.Order)
-            .WithMany(o => o.Payments)
-            .HasForeignKey(e => e.OrderId)
-            .OnDelete(DeleteBehavior.Cascade);
+       
     }
 }

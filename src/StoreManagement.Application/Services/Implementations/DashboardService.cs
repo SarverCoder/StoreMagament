@@ -41,10 +41,10 @@ public class DashboardService : IDashboardService
             .Include(o => o.Employee)
             .SumAsync(o => (decimal?)(o.TotalAmount * (o.Employee.Precent / 100))) ?? 0m;
 
-        decimal allSalary = await _context.Orders
-            .Where(o => o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
-            .Include(o => o.Employee)
-            .SumAsync(o => (decimal?)(o.TotalAmount * (o.Employee.Precent / 100) + o.Employee.Salary)) ?? 0m;
+        decimal salary = await _context.Employees
+            .SumAsync(x => x.Salary) ?? 0m;
+
+        var allSalary = allCom + salary;
 
         return new DashboardSummaryDto()
         {
@@ -106,11 +106,11 @@ public class DashboardService : IDashboardService
             .CountAsync();
 
         var readyProducts = await _context.Orders.AsNoTracking()
-            .Where(o =>o.StoreId == storeId && o.Status == OrderStatus.YetkazilishgaTayyor)
+            .Where(o =>o.StoreId == storeId && o.Status == OrderStatus.YetkazilishgaTayyor && o.IsDeleted != true)
             .CountAsync();
 
         var debts = await _context.Orders.AsNoTracking()
-            .Where(o => o.StoreId == storeId && o.RemainingAmount > 0)
+            .Where(o => o.StoreId == storeId && o.RemainingAmount > 0 && o.IsDeleted != true)
             .CountAsync();
 
         var inventoryProducts = await _context.Products.AsNoTracking()
@@ -156,7 +156,7 @@ public class DashboardService : IDashboardService
             .Where(o => o.EmployeeId != null && o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi) // faqat sotuvchili buyurtmalar
             .GroupBy(o => new
             {
-                o.Employee.Id,
+                o.Employee!.Id,
                 o.Employee.FullName,
                 o.Employee.PhoneNumber,
                 o.Employee.Precent
@@ -171,7 +171,7 @@ public class DashboardService : IDashboardService
                     ? g.Sum(o => o.TotalAmount) * (g.Key.Precent. Value / 100)
                     : 0
             })
-            .OrderByDescending(x => x.OrderCount) // buyurtma soni bo‘yicha tartiblash
+            .OrderByDescending(x => x.OrderCount) // buyurt ma soni bo‘yicha tartiblash
             .Take(3) // top 3
             .ToListAsync();
 

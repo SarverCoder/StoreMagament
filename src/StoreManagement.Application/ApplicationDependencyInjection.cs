@@ -50,6 +50,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<ISmsProvider, SmsProvider>();
         services.AddScoped<ITransactionService, TransactionService>();
         services.AddScoped<IPaymentSystemService, PaymentSystemService>();
+        services.AddScoped<IDebtService, DebtService>();
 
     }
     private static void RegisterAutoMapper(this IServiceCollection services)

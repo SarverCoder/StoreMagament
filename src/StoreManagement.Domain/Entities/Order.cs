@@ -31,6 +31,7 @@ public class Order : Auditable
     public string? Notes { get; set; }
     public bool IsDeleted { get; set; } = false;
 
-    public ICollection<Payment> Payments { get; set; } = new List<Payment>();
+    public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+    public ICollection<Debt> Debts { get; set; } = new List<Debt>();
 }

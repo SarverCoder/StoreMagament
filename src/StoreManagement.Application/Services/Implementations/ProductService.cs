@@ -119,7 +119,7 @@ public class ProductService : IProductService
         else
         {
             product = await _context.Products
-                .Where(p => p.Id == id && p.Translations.Any(t => t.Language == language) && p.ProductFeatures.Any(t => t.Language == language))
+                .Where(p => p.Id == id && p.Translations.Any(t => t.Language == language) || p.ProductFeatures.Any(t => t.Language == language))
                 .Include(p => p.Translations)
                 .Include(p => p.Images)
                 .Include(x => x.ProductFeatures)
@@ -128,7 +128,7 @@ public class ProductService : IProductService
         }
 
         if (product == null)
-            return null; // yoki exception tashlash mumkin
+            throw new NotFoundException($"Product not found {id}");
 
         var productDto = _mapper.Map<ProductGetDto>(product);
 
@@ -159,7 +159,7 @@ public class ProductService : IProductService
         else
         {
             products = await _context.Products
-                 .Where(p => p.StoreId == storeId && p.Translations.Any(t => t.Language == language) && p.ProductFeatures.Any(t => t.Language == language))
+                 .Where(p => p.StoreId == storeId && p.Translations.Any(t => t.Language == language) || p.ProductFeatures.Any(t => t.Language == language))
                  .Include(p => p.Translations)
                  .Include(p => p.Images)
                  .Include(x => x.ProductFeatures)
