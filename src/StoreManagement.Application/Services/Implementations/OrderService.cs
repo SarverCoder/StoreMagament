@@ -28,6 +28,8 @@ public class OrderService : IOrderService
         }
 
         var saleItems = new List<OrderItem>();
+        var newDebts = new List<Debt>();
+
         decimal discountAmount = 0;
 
         foreach (var item in dto.OrderItems)
@@ -58,6 +60,7 @@ public class OrderService : IOrderService
             saleItems.Add(orderItem);
             discountAmount += orderItem.Discount;
 
+
         }
 
         var order = new Order
@@ -80,6 +83,50 @@ public class OrderService : IOrderService
         };
 
         await _context.Orders.AddAsync(order);
+
+
+        foreach (var item in saleItems)
+        {
+            var product = await _context.Products
+                .Include(p => p.Translations)
+                .FirstOrDefaultAsync(p => p.Id == item.ProductId);
+
+            if (product == null)
+                continue;
+
+            var debt = new Debt
+            {
+                Order = order,
+                Product = product,
+                StoreId = product.StoreId,
+                Count = item.Quantity,
+                DebtAmount = product.NaturalPrice * item.Quantity, 
+                PaidAmount = 0, 
+                IsFullyPaid = false
+            };
+
+            newDebts.Add(debt);
+        }
+
+
+        if (newDebts.Any())
+                await _context.Debts.AddRangeAsync(newDebts);
+
+        if (order.AdvancePayment > 0)
+        {
+            var transaction = new Transaction
+            {
+                Order = order,
+                StoreId = order.StoreId,
+                Amount = order.AdvancePayment,
+                PaymentType = "Cash", // yoki dto dan olish mumkin
+                Description = "Order qilinganda avans to‘landi",
+                PaymentDate = DateTime.UtcNow
+            };
+
+            await _context.Transactions.AddAsync(transaction);
+        }
+
         await _context.SaveChangesAsync();
 
         await _context.Entry(order).Reference(o => o.Customer).LoadAsync();
@@ -241,8 +288,22 @@ public class OrderService : IOrderService
             throw new NotFoundException("Order topilmadi");
         }
 
+        var paidAmount = order.RemainingAmount;
+
         order.AdvancePayment += order.RemainingAmount;
         order.RemainingAmount = 0;
+
+        // Transaction qo‘shish
+        var transaction = new Transaction
+        {
+            OrderId = order.Id,
+            StoreId = order.StoreId,
+            Amount = paidAmount,
+            PaymentType = "Cash", // yoki parametr qilib olish mumkin
+            Description = "Order Fully paid"
+        };
+
+        await _context.Transactions.AddAsync(transaction);
 
         await _context.SaveChangesAsync();
 
@@ -266,6 +327,19 @@ public class OrderService : IOrderService
 
         order.RemainingAmount -= paid;
         order.AdvancePayment += paid;
+
+        // Transaction qo‘shish
+        var transaction = new Transaction
+        {
+            OrderId = order.Id,
+            Amount = paid,
+            PaymentType = "Cash", // yoki parametr
+            Description = "Order payment"
+        };
+
+        await _context.Transactions.AddAsync(transaction);
+
+        await _context.SaveChangesAsync();
 
         return new PaidResponseDto()
         {

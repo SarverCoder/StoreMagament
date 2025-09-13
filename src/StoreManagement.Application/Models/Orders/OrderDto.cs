@@ -10,6 +10,7 @@ public class OrderDto
     public decimal AdvancePayment { get; set; } // 5_000_000
     public decimal RemainingAmount { get; set; }
     public bool IsAllowSms { get; set; }
+    public int ReminingDate { get; set; }
     public string Notes { get; set; }
     public DateTime OrderDate { get; set; }
     public DateTime ReadyDate { get; set; } // Tayyor bo'lish sanasi

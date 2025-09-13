@@ -55,9 +55,9 @@ public class ReportService : IReportService
         var totalOrders = ordersData.Count;
         var totalRevenues = ordersData.Sum(x => x.TotalAmount);
         var totalCommissions = ordersData.Sum(x => x.TotalAmount * (x.Percent / 100m));
-
+        var salary = ordersData.Sum(x => x.Salary);
         // Salary faqat har bir unique employee uchun bitta marta qo‘shiladi
-        var totalSalaries = totalRevenues + totalCommissions;
+        var totalSalaries = salary + totalCommissions;
 
         return new ReportSummaryDto
         {

@@ -18,6 +18,8 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .HasForeignKey(e => e.StoreId)
             .OnDelete(DeleteBehavior.Restrict);
 
-       
+        builder.Property(s => s.Salary)
+            .HasColumnType("decimal(18,2)");
+
     }
 }
