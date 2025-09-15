@@ -28,7 +28,7 @@ namespace StoreManagement.WebApi.Controllers
         }
 
         [HttpGet("partner-debts/{storeId}")]
-        public async Task<IActionResult> GetPartnerDebts([FromQuery] long storeId, [FromQuery] string language = "uz")
+        public async Task<IActionResult> GetPartnerDebts(long storeId, [FromQuery] string language = "uz")
         {
             return Ok(await _debtService.GetPartnerDebtsAsync(storeId, language));
         }

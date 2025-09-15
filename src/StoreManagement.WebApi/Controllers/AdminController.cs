@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using StoreManagement.Application.Helpers.SmsProvider;
 using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.Admins;
-using StoreManagement.Application.Models.Stories;
 using StoreManagement.Application.Services;
 
 namespace StoreManagement.WebApi.Controllers;
@@ -83,12 +82,14 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpPost]
     public async Task<IActionResult> CreateAdmin(CreateAdminDto dto)
     {
         return Ok(await _adminService.CreateAdminAsync(dto));
     }
 
+    [Authorize(Roles = "SuperAdmin,Operator,Seller,Developer")]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetAdminById(long id)
     {
@@ -99,6 +100,7 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Roles = "SuperAdmin,Developer")]
     [HttpGet]
     public async Task<IActionResult> GetAdmins()
     {
@@ -109,35 +111,39 @@ public class AdminController : ControllerBase
         return Ok(result);
     }
 
+    [Authorize(Roles = "SuperAdmin,Developer")]
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateAdmin(long id, UpdateAdminDto dto)
     {
         return Ok(await _adminService.UpdateAdminAsync(id, dto));
     }
 
+    [Authorize(Roles = "SuperAdmin,Developer")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteAdmin(long id)
     {
         return Ok(await _adminService.DeleteAdminAsync(id));
     }
 
+    [Authorize]
     [HttpPatch("{id}")]
     public async Task<IActionResult> UploadAdminPhoto(long id, IFormFile photo)
     {
         return Ok(await _adminService.UploadPhotoAsync(id, photo));
     }
 
-    [HttpGet("me")]
     [Authorize]
+    [HttpGet("me")]
     public async Task<IActionResult> AuthMe()
     {
         var result = await _adminService.GetCurrentUserAsync();
 
         SetImagesBaseUrl(result);
 
-        return Ok();
+        return Ok(result);
     }
 
+    [Authorize(Roles = "SuperAdmin,Operator,Seller,Developer")]
     [HttpPost("sms-send")]
     public async Task<IActionResult> SmsSend(AdminRequestSmsDto dto)
     {
@@ -146,6 +152,7 @@ public class AdminController : ControllerBase
         return Ok(result.id);
     }
 
+    [Authorize(Roles = "SuperAdmin,Operator,Seller,Developer")]
     [HttpPost("sms-batch")]
     public async Task<IActionResult> SmsBatch(AdminRequestBatchDto dto)
     {

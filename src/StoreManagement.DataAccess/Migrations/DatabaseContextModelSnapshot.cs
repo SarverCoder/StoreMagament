@@ -69,6 +69,20 @@ namespace StoreManagement.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Admins");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = -1L,
+                            AdminRole = 1,
+                            CreateAt = new DateTime(2025, 9, 15, 7, 15, 38, 280, DateTimeKind.Utc).AddTicks(6233),
+                            FullName = "Adminjon Adminov",
+                            IsActive = true,
+                            PasswordHash = "oLSi4ZP9LmBgKLgsZFlhzAaIiZNWx2+WDXnePVHdADk=",
+                            PasswordSalt = "9f7d6dc5-34b4-4b66-a65e-0dc2fc17c0db",
+                            PhoneNumber = "+999999999",
+                            UserName = "Admin123"
+                        });
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.BalanceTransaction", b =>
@@ -575,6 +589,9 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
