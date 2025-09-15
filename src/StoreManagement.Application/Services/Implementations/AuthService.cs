@@ -8,6 +8,7 @@ using StoreManagement.DataAccess.Persistence;
 using StoreManagement.Domain.Entities;
 using StoreManagement.Domain.Exceptions;
 using System.Security.Claims;
+using StoreManagement.Application.Models.Resets;
 
 namespace StoreManagement.Application.Services.Implementations;
 
@@ -190,5 +191,33 @@ public class AuthService : IAuthService
         };
 
         return ApiResult<CurrentEmployeeDto>.Success(response);
+    }
+
+    public async Task<ApiResult<string>> RestorePasswordAsync(RestorePasswordDto dto)
+    {
+        // 1. Foydalanuvchini telefon raqam orqali topamiz
+        var employee = await _context.Employees
+            .FirstOrDefaultAsync(e => e.PhoneNumber == dto.PhoneNumber);
+
+        if (employee is null)
+            return ApiResult<string>.Failure(["User with this phone number not found"]);
+
+        // 2. Parollar mosligini tekshiramiz
+        if (dto.NewPassword != dto.ConfirmPassword)
+            return ApiResult<string>.Failure(["Passwords do not match"]);
+
+        // 3. Yangi salt va hash yaratamiz
+        var newSalt = Guid.NewGuid().ToString();
+        var newPasswordHash = _passwordHasher.Encrypt(dto.NewPassword, newSalt);
+
+        // 4. Employee parolini yangilaymiz
+        employee.PasswordSalt = newSalt;
+        employee.PasswordHash = newPasswordHash;
+
+        _context.Employees.Update(employee);
+        await _context.SaveChangesAsync();
+
+        // 5. Response qaytaramiz
+        return ApiResult<string>.Success("Password restored successfully");
     }
 }

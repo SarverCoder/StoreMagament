@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StoreManagement.Application.Models.Auths;
+using StoreManagement.Application.Models.Resets;
 using StoreManagement.Application.Services;
 
 namespace StoreManagement.WebApi.Controllers;
@@ -73,6 +74,20 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Me()
     {
         var result = await _authService.GetCurrentUserAsync();
+        return Ok(result);
+    }
+
+    [HttpPost("restore-password")]
+    public async Task<IActionResult> RestorePassword([FromBody] RestorePasswordDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var result = await _authService.RestorePasswordAsync(dto);
+
+        if (!result.Succeeded)
+            return BadRequest(result);
+
         return Ok(result);
     }
 }
