@@ -30,6 +30,7 @@ public class Order : Auditable
     public int ReminingDate { get; set; }
     public string? Notes { get; set; }
     public bool IsDeleted { get; set; } = false;
+    public DateTime? UpdatedAt { get; set; } 
 
     public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();

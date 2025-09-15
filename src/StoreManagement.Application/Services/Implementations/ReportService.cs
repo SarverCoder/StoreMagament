@@ -23,6 +23,7 @@ public class ReportService : IReportService
 
         // Buyurtmalarni filtrlaymiz
         var ordersQuery = _context.Orders
+            .Include(x => x.Employee)
             .Where(o => o.OrderDate >= startDate 
                         && o.OrderDate < endDate
                         && o.StoreId == storeId
@@ -55,9 +56,15 @@ public class ReportService : IReportService
         var totalOrders = ordersData.Count;
         var totalRevenues = ordersData.Sum(x => x.TotalAmount);
         var totalCommissions = ordersData.Sum(x => x.TotalAmount * (x.Percent / 100m));
-        var salary = ordersData.Sum(x => x.Salary);
-        // Salary faqat har bir unique employee uchun bitta marta qo‘shiladi
-        var totalSalaries = salary + totalCommissions;
+
+        // 🔑 Maosh faqat unique employee uchun bitta marta olinadi
+        var totalSalariesOnly = ordersData
+            .Where(x => x.EmployeeId != null)
+            .GroupBy(x => x.EmployeeId)
+            .Sum(g => g.First().Salary);
+
+        // Umumiy maosh = maosh + komissiya
+        var totalSalaries = totalSalariesOnly + totalCommissions;
 
         return new ReportSummaryDto
         {
@@ -66,7 +73,6 @@ public class ReportService : IReportService
             TotalCommissions = totalCommissions,
             TotalSalaries = totalSalaries
         };
-
 
     }
 

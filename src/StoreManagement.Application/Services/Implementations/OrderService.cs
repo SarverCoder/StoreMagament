@@ -205,6 +205,7 @@ public class OrderService : IOrderService
             throw new NotFoundException("Buyrtma topilmadi");
 
         order.Status = status;
+        order.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
 

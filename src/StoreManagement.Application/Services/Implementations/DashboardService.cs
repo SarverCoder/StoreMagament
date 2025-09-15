@@ -28,21 +28,41 @@ public class DashboardService : IDashboardService
         }
 
 
-        int allOrders = await _context.Orders
-            .Where(o => o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
-            .CountAsync();
+        var validOrders = _context.Orders
+            .Where(x =>x.StoreId == storeId && !x.IsDeleted && x.Status != OrderStatus.BekorQilindi);
 
-        decimal allRevenue = await _context.Orders
-            .Where(o => o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
-            .SumAsync(o => (decimal?)o.AdvancePayment) ?? 0m;
+        int allOrders = await validOrders.CountAsync();
+        decimal allRevenue = await validOrders.SumAsync(o => (decimal?)o.AdvancePayment) ?? 0m;
+        decimal allCom = await validOrders
+            .Where(o => o.EmployeeId != null)
+            .SumAsync(o => (decimal?)(o.TotalAmount * ((o.Employee.Precent ?? 0) / 100m))) ?? 0m;
 
-        decimal allCom = await _context.Orders
-            .Where(o => o.StoreId == storeId && o.IsDeleted != true && o.Status != OrderStatus.BekorQilindi)
-            .Include(o => o.Employee)
-            .SumAsync(o => (decimal?)(o.TotalAmount * (o.Employee.Precent / 100))) ?? 0m;
+        // (EmployeeId, Year, Month) bo‘yicha unique kombinatsiyalar
+        var activeEmployeeMonths = await validOrders
+            .Where(o => o.EmployeeId != null)
+            .Select(o => new
+            {
+                o.EmployeeId,
+                Year = o.OrderDate.Year,
+                Month = o.OrderDate.Month
+            })
+            .Distinct()
+            .ToListAsync();
 
-        decimal salary = await _context.Employees
-            .SumAsync(x => x.Salary) ?? 0m;
+        // Har bir noyob (EmployeeId, Month, Year) uchun salary qo‘shamiz
+        decimal salary = 0m;
+        foreach (var group in activeEmployeeMonths.GroupBy(x => x.EmployeeId))
+        {
+            var employee = await _context.Employees
+                .Where(u => u.Id == group.Key)
+                .Select(u => new { u.Salary })
+                .FirstOrDefaultAsync();
+
+            if (employee?.Salary != null)
+            {
+                salary += employee.Salary.Value * group.Count(); // nechta oyda order qilgan bo‘lsa, shuncha oy uchun maosh
+            }
+        }
 
         var allSalary = allCom + salary;
 
@@ -77,8 +97,8 @@ public class DashboardService : IDashboardService
                     .Where(t => t.Language == language)
                     .Select(t => t.ProductName)
                     .FirstOrDefault() ?? p.ProductBrandName,                 // fallback
-                SoldCount = p.OrderItems.Sum(oi => (int?)oi.Quantity) ?? 0,
-                TotalSales = p.OrderItems.Sum(oi => (decimal?)(oi.SalePrice)) ?? 0m
+                SoldCount = p.OrderItems.Where(oi => !oi.Order.IsDeleted && oi.Order.Status != OrderStatus.BekorQilindi).Sum(oi => (int?)oi.Quantity) ?? 0,
+                TotalSales = p.OrderItems.Where(oi => !oi.Order.IsDeleted && oi.Order.Status != OrderStatus.BekorQilindi).Sum(oi => (decimal?)(oi.SalePrice)) ?? 0m
             })
             .OrderByDescending(x => x.SoldCount)
             .ThenByDescending(x => x.TotalSales)
@@ -144,7 +164,7 @@ public class DashboardService : IDashboardService
         return new LastActivityDto()
         {
             CustomerName = order?.Customer.CustomerName,
-            OrderDate = order?.OrderDate
+            OrderDate = order?.UpdatedAt
 
         };
     }
