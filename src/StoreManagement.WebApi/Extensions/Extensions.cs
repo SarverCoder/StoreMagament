@@ -3,6 +3,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StoreManagement.Application.Options;
 using System.Text;
+using StoreManagement.WebApi.BackgroundJob;
 
 namespace StoreManagement.WebApi.Extensions;
 
@@ -117,5 +118,6 @@ public static class Extensions
     public static void AddBackgroundJobs(this IServiceCollection services)
     {
         // services.AddHostedService<StoreTariffManagementService>();
+        services.AddHostedService<OrderRemainingService>();
     }
 }
