@@ -16,6 +16,11 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddHttpContextAccessor();
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Configure(builder.Configuration.GetSection("Kestrel"));
+});
+
 builder.Services
     .AddPresentation(builder.Configuration)
     .AddApplication(builder.Environment, builder.Configuration)
