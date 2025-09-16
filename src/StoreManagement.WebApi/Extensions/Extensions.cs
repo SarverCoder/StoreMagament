@@ -96,6 +96,7 @@ public static class Extensions
                     new string[]{}
                 }
             });
+            opt.AddServer(new OpenApiServer {Url = ""});
         });
     }
 
