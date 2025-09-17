@@ -3,6 +3,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StoreManagement.Application.Options;
 using System.Text;
+using Serilog;
 using StoreManagement.WebApi.BackgroundJob;
 
 namespace StoreManagement.WebApi.Extensions;
@@ -26,6 +27,8 @@ public static class Extensions
         services.AddLogging();
 
         services.AddBackgroundJobs();
+
+        services.AddMonitoring(configuration);
 
         return services;
     }
@@ -116,8 +119,19 @@ public static class Extensions
     }
 
     public static void AddBackgroundJobs(this IServiceCollection services)
-    {
-        // services.AddHostedService<StoreTariffManagementService>();
+    { 
+        services.AddHostedService<StoreTariffManagementService>();
         services.AddHostedService<OrderRemainingService>();
+    }
+    public static void AddMonitoring(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSerilog((serviceProvider, loggerConfiguration) =>
+        {
+            loggerConfiguration
+                .ReadFrom
+                .Configuration(configuration);
+        });
+
+        
     }
 }
