@@ -75,7 +75,7 @@ namespace StoreManagement.DataAccess.Migrations
                         {
                             Id = -1L,
                             AdminRole = 1,
-                            CreateAt = new DateTime(2025, 9, 15, 7, 15, 38, 280, DateTimeKind.Utc).AddTicks(6233),
+                            CreateAt = new DateTime(2025, 9, 17, 10, 48, 43, 489, DateTimeKind.Utc).AddTicks(5781),
                             FullName = "Adminjon Adminov",
                             IsActive = true,
                             PasswordHash = "oLSi4ZP9LmBgKLgsZFlhzAaIiZNWx2+WDXnePVHdADk=",
@@ -102,8 +102,8 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
-                    b.Property<string>("PaymentMethod")
-                        .HasColumnType("text");
+                    b.Property<int?>("PaymentMethod")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");

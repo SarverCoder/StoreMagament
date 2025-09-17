@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -23,6 +24,7 @@ namespace StoreManagement.DataAccess.Migrations
                     PhoneNumber = table.Column<string>(type: "text", nullable: false),
                     PasswordHash = table.Column<string>(type: "text", nullable: false),
                     PasswordSalt = table.Column<string>(type: "text", nullable: false),
+                    PhotoPath = table.Column<string>(type: "text", nullable: true),
                     AdminRole = table.Column<int>(type: "integer", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -175,6 +177,30 @@ namespace StoreManagement.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "BalanceTransactions",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    StoreId = table.Column<long>(type: "bigint", nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    Description = table.Column<string>(type: "text", nullable: true),
+                    PaymentMethod = table.Column<int>(type: "integer", nullable: true),
+                    Status = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_BalanceTransactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_BalanceTransactions_Stores_StoreId",
+                        column: x => x.StoreId,
+                        principalTable: "Stores",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Customers",
                 columns: table => new
                 {
@@ -213,7 +239,7 @@ namespace StoreManagement.DataAccess.Migrations
                     TokenExpiryTime = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     DateOfBirth = table.Column<DateOnly>(type: "date", nullable: false),
                     HireDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Salary = table.Column<decimal>(type: "numeric", nullable: true),
+                    Salary = table.Column<decimal>(type: "numeric(18,2)", nullable: true),
                     Precent = table.Column<decimal>(type: "numeric", nullable: true),
                     EmployeeRole = table.Column<int>(type: "integer", nullable: false),
                     IsGlobalAdmin = table.Column<bool>(type: "boolean", nullable: false),
@@ -243,13 +269,13 @@ namespace StoreManagement.DataAccess.Migrations
                     ProductCount = table.Column<long>(type: "bigint", nullable: false),
                     SellPrice = table.Column<decimal>(type: "numeric", nullable: false),
                     NaturalPrice = table.Column<decimal>(type: "numeric", nullable: false),
-                    ProductBrandName = table.Column<string>(type: "text", nullable: true),
+                    ProductBrandName = table.Column<string>(type: "text", nullable: false),
                     Situation = table.Column<bool>(type: "boolean", nullable: false),
                     Guarantee = table.Column<string>(type: "text", nullable: true),
                     Sku = table.Column<string>(type: "text", nullable: true),
                     IsDiscount = table.Column<bool>(type: "boolean", nullable: true),
                     NewPrice = table.Column<decimal>(type: "numeric", nullable: true),
-                    StoreId = table.Column<long>(type: "bigint", nullable: true),
+                    StoreId = table.Column<long>(type: "bigint", nullable: false),
                     CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -351,6 +377,7 @@ namespace StoreManagement.DataAccess.Migrations
                     CustomerId = table.Column<long>(type: "bigint", nullable: false),
                     EmployeeId = table.Column<long>(type: "bigint", nullable: true),
                     StoreId = table.Column<long>(type: "bigint", nullable: true),
+                    IsAllowSms = table.Column<bool>(type: "boolean", nullable: false),
                     OrderDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     ReadyDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     Status = table.Column<int>(type: "integer", nullable: false),
@@ -362,6 +389,7 @@ namespace StoreManagement.DataAccess.Migrations
                     ReminingDate = table.Column<int>(type: "integer", nullable: false),
                     Notes = table.Column<string>(type: "text", nullable: true),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -386,6 +414,40 @@ namespace StoreManagement.DataAccess.Migrations
                         principalTable: "Stores",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SmsHistories",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    StoreId = table.Column<long>(type: "bigint", nullable: false),
+                    EmployeeId = table.Column<long>(type: "bigint", nullable: false),
+                    RecipientPhone = table.Column<List<string>>(type: "text[]", nullable: false),
+                    SmsType = table.Column<int>(type: "integer", nullable: false),
+                    Cost = table.Column<decimal>(type: "numeric", nullable: false),
+                    Status = table.Column<string>(type: "text", nullable: true),
+                    ExternalSmsId = table.Column<string>(type: "text", nullable: true),
+                    ErrorMessage = table.Column<string>(type: "text", nullable: true),
+                    CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SmsHistories", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SmsHistories_Employees_EmployeeId",
+                        column: x => x.EmployeeId,
+                        principalTable: "Employees",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_SmsHistories_Stores_StoreId",
+                        column: x => x.StoreId,
+                        principalTable: "Stores",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -530,6 +592,37 @@ namespace StoreManagement.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ProductRatings",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    ProductId = table.Column<long>(type: "bigint", nullable: false),
+                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    Rating = table.Column<int>(type: "integer", nullable: false),
+                    Comment = table.Column<string>(type: "text", nullable: true),
+                    SellerReply = table.Column<string>(type: "text", nullable: true),
+                    CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ProductRatings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ProductRatings_Products_ProductId",
+                        column: x => x.ProductId,
+                        principalTable: "Products",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ProductRatings_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ProductTranslations",
                 columns: table => new
                 {
@@ -549,6 +642,45 @@ namespace StoreManagement.DataAccess.Migrations
                         name: "FK_ProductTranslations_Products_ProductId",
                         column: x => x.ProductId,
                         principalTable: "Products",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Debts",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    StoreId = table.Column<long>(type: "bigint", nullable: false),
+                    OrderId = table.Column<long>(type: "bigint", nullable: false),
+                    ProductId = table.Column<long>(type: "bigint", nullable: false),
+                    Count = table.Column<int>(type: "integer", nullable: false),
+                    DebtAmount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    PaidAmount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
+                    IsFullyPaid = table.Column<bool>(type: "boolean", nullable: false),
+                    CreateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdateAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Debts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Debts_Orders_OrderId",
+                        column: x => x.OrderId,
+                        principalTable: "Orders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Debts_Products_ProductId",
+                        column: x => x.ProductId,
+                        principalTable: "Products",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Debts_Stores_StoreId",
+                        column: x => x.StoreId,
+                        principalTable: "Stores",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -614,27 +746,32 @@ namespace StoreManagement.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Payments",
+                name: "Transactions",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    PaymentType = table.Column<int>(type: "integer", nullable: false),
-                    Status = table.Column<string>(type: "text", nullable: false),
-                    PaymentDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     OrderId = table.Column<long>(type: "bigint", nullable: false),
-                    TransactionId = table.Column<string>(type: "text", nullable: false)
+                    StoreId = table.Column<long>(type: "bigint", nullable: true),
+                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    PaymentDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    PaymentType = table.Column<string>(type: "text", nullable: false),
+                    Description = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Payments", x => x.Id);
+                    table.PrimaryKey("PK_Transactions", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Payments_Orders_OrderId",
+                        name: "FK_Transactions_Orders_OrderId",
                         column: x => x.OrderId,
                         principalTable: "Orders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Transactions_Stores_StoreId",
+                        column: x => x.StoreId,
+                        principalTable: "Stores",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -682,6 +819,46 @@ namespace StoreManagement.DataAccess.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "Payments",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    DebtId = table.Column<long>(type: "bigint", nullable: false),
+                    StoreId = table.Column<long>(type: "bigint", nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    PaymentDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    PaymentType = table.Column<string>(type: "text", nullable: false),
+                    Description = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Payments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Payments_Debts_DebtId",
+                        column: x => x.DebtId,
+                        principalTable: "Debts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Payments_Stores_StoreId",
+                        column: x => x.StoreId,
+                        principalTable: "Stores",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.InsertData(
+                table: "Admins",
+                columns: new[] { "Id", "AdminRole", "CreateAt", "FullName", "IsActive", "PasswordHash", "PasswordSalt", "PhoneNumber", "PhotoPath", "UpdateAt", "UserName" },
+                values: new object[] { -1L, 1, new DateTime(2025, 9, 17, 10, 48, 43, 489, DateTimeKind.Utc).AddTicks(5781), "Adminjon Adminov", true, "oLSi4ZP9LmBgKLgsZFlhzAaIiZNWx2+WDXnePVHdADk=", "9f7d6dc5-34b4-4b66-a65e-0dc2fc17c0db", "+999999999", null, null, "Admin123" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_BalanceTransactions_StoreId",
+                table: "BalanceTransactions",
+                column: "StoreId");
+
             migrationBuilder.CreateIndex(
                 name: "IX_ChatMessages_ChatId",
                 table: "ChatMessages",
@@ -720,6 +897,21 @@ namespace StoreManagement.DataAccess.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Customers_StoreId",
                 table: "Customers",
+                column: "StoreId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Debts_OrderId",
+                table: "Debts",
+                column: "OrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Debts_ProductId",
+                table: "Debts",
+                column: "ProductId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Debts_StoreId",
+                table: "Debts",
                 column: "StoreId");
 
             migrationBuilder.CreateIndex(
@@ -779,14 +971,29 @@ namespace StoreManagement.DataAccess.Migrations
                 column: "StoreId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Payments_OrderId",
+                name: "IX_Payments_DebtId",
                 table: "Payments",
-                column: "OrderId");
+                column: "DebtId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Payments_StoreId",
+                table: "Payments",
+                column: "StoreId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProductFeatures_ProductId",
                 table: "ProductFeatures",
                 column: "ProductId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProductRatings_ProductId",
+                table: "ProductRatings",
+                column: "ProductId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ProductRatings_UserId",
+                table: "ProductRatings",
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Products_StoreId",
@@ -797,6 +1004,16 @@ namespace StoreManagement.DataAccess.Migrations
                 name: "IX_ProductTranslations_ProductId",
                 table: "ProductTranslations",
                 column: "ProductId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SmsHistories_EmployeeId",
+                table: "SmsHistories",
+                column: "EmployeeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SmsHistories_StoreId",
+                table: "SmsHistories",
+                column: "StoreId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SmsPurchases_StoreId",
@@ -848,11 +1065,24 @@ namespace StoreManagement.DataAccess.Migrations
                 name: "IX_Tickets_StoreId",
                 table: "Tickets",
                 column: "StoreId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Transactions_OrderId",
+                table: "Transactions",
+                column: "OrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Transactions_StoreId",
+                table: "Transactions",
+                column: "StoreId");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "BalanceTransactions");
+
             migrationBuilder.DropTable(
                 name: "ChatMessages");
 
@@ -881,7 +1111,13 @@ namespace StoreManagement.DataAccess.Migrations
                 name: "ProductFeatures");
 
             migrationBuilder.DropTable(
+                name: "ProductRatings");
+
+            migrationBuilder.DropTable(
                 name: "ProductTranslations");
+
+            migrationBuilder.DropTable(
+                name: "SmsHistories");
 
             migrationBuilder.DropTable(
                 name: "SmsPurchases");
@@ -893,13 +1129,16 @@ namespace StoreManagement.DataAccess.Migrations
                 name: "TicketMessages");
 
             migrationBuilder.DropTable(
+                name: "Transactions");
+
+            migrationBuilder.DropTable(
                 name: "Chats");
 
             migrationBuilder.DropTable(
                 name: "Conversations");
 
             migrationBuilder.DropTable(
-                name: "Orders");
+                name: "Debts");
 
             migrationBuilder.DropTable(
                 name: "Tariffs");
@@ -908,10 +1147,13 @@ namespace StoreManagement.DataAccess.Migrations
                 name: "Tickets");
 
             migrationBuilder.DropTable(
-                name: "Products");
+                name: "Users");
 
             migrationBuilder.DropTable(
-                name: "Users");
+                name: "Orders");
+
+            migrationBuilder.DropTable(
+                name: "Products");
 
             migrationBuilder.DropTable(
                 name: "Customers");
