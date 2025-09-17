@@ -2,6 +2,7 @@ using Microsoft.Extensions.FileProviders;
 using StoreManagement.Application;
 using StoreManagement.Application.Hubs;
 using StoreManagement.DataAccess;
+using StoreManagement.DataAccess.Persistence;
 using StoreManagement.WebApi.Extensions;
 using StoreManagement.WebApi.Middlewares;
 
@@ -29,6 +30,10 @@ builder.Services
 builder.Services.AddDirectoryBrowser();
 
 var app = builder.Build();
+
+using var scope = app.Services.CreateScope();
+
+await AutomatedMigration.MigrateAsync(scope.ServiceProvider);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
