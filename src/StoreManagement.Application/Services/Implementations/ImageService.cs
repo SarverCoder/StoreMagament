@@ -68,7 +68,7 @@ public class ImageService : IImageService
             File.Delete(filePath);
         }
 
-        _context.Remove(imageId);
+        _context.Remove(image);
 
         return true;
     }

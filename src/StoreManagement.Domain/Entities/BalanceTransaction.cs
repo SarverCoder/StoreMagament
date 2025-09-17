@@ -10,7 +10,7 @@ public class BalanceTransaction : BaseEntity
     public Store Store { get; set; }
     public decimal Amount { get; set; }
     public string? Description { get; set; }
-    public string? PaymentMethod { get; set; }
+    public PaymentMethod? PaymentMethod { get; set; }
     public TransactionStatus Status { get; set; }    
         
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

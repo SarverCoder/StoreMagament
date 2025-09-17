@@ -57,6 +57,10 @@ public class TransactionService : ITransactionService
         if (request.Amount <= 0)
             throw new ArgumentException("Amount must be greater than zero");
 
+        if (request.PaymentMethod != PaymentMethod.Click)
+            throw new ServiceUnavailableException("Hozircha faqat Click orqali to'lov qo'llab-quvvatlanadi");
+
+
         // ✅ Transaction yozib qo‘yish
         var transaction = new BalanceTransaction
         {

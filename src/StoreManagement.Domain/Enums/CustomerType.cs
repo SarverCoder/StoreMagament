@@ -2,7 +2,7 @@
 
 public enum CustomerType
 {
-    Oddiy,
+    Oddiy = 1,
     VIP
 }
 
