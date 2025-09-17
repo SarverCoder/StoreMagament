@@ -120,8 +120,8 @@ public static class Extensions
 
     public static void AddBackgroundJobs(this IServiceCollection services)
     { 
-        services.AddHostedService<StoreTariffManagementService>();
-        services.AddHostedService<OrderRemainingService>();
+       // services.AddHostedService<StoreTariffManagementService>();
+       // services.AddHostedService<OrderRemainingService>();
     }
     public static void AddMonitoring(this IServiceCollection services, IConfiguration configuration)
     {
