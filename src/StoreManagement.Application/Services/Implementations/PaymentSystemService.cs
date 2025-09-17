@@ -1,11 +1,12 @@
-﻿using Microsoft.Extensions.Options;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using StoreManagement.Application.Models.Click;
 using StoreManagement.Application.Options;
 using StoreManagement.DataAccess.Persistence;
+using StoreManagement.Domain.Entities;
 using StoreManagement.Domain.Enums;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
 
 namespace StoreManagement.Application.Services.Implementations;
 
@@ -66,8 +67,11 @@ public class PaymentSystemService : IPaymentSystemService
         {
             error = 0,
             error_note = "Success",
-            click_trans_id = request.click_trans_id
+            click_trans_id = request.click_trans_id,
+            merchant_trans_id = transaction.Id.ToString(),
+            merchant_prepare_id = 234
         };
+
     }
 
     public async Task<ClickCompleteResponse> ClickProcessCallbackAsync(ClickCompleteRequest request, CancellationToken cancellationToken)
