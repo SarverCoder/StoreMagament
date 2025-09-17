@@ -13,8 +13,8 @@ using StoreManagement.DataAccess.Persistence;
 namespace StoreManagement.DataAccess.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20250910061738_AddedPhotoFieldForAdmin")]
-    partial class AddedPhotoFieldForAdmin
+    [Migration("20250917104843_InitialMigration")]
+    partial class InitialMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -72,6 +72,20 @@ namespace StoreManagement.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Admins");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = -1L,
+                            AdminRole = 1,
+                            CreateAt = new DateTime(2025, 9, 17, 10, 48, 43, 489, DateTimeKind.Utc).AddTicks(5781),
+                            FullName = "Adminjon Adminov",
+                            IsActive = true,
+                            PasswordHash = "oLSi4ZP9LmBgKLgsZFlhzAaIiZNWx2+WDXnePVHdADk=",
+                            PasswordSalt = "9f7d6dc5-34b4-4b66-a65e-0dc2fc17c0db",
+                            PhoneNumber = "+999999999",
+                            UserName = "Admin123"
+                        });
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.BalanceTransaction", b =>
@@ -89,11 +103,13 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("PaymentMethod")
-                        .HasColumnType("text");
+                    b.Property<int?>("PaymentMethod")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
 
                     b.Property<long>("StoreId")
                         .HasColumnType("bigint");
@@ -277,6 +293,52 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Debt", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DebtAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsFullyPaid")
+                        .HasColumnType("boolean");
+
+                    b.Property<long>("OrderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("Debts");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Delivery", b =>
                 {
                     b.Property<long>("Id")
@@ -401,7 +463,7 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("text");
 
                     b.Property<decimal?>("Salary")
-                        .HasColumnType("numeric");
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<long>("StoreId")
                         .HasColumnType("bigint");
@@ -496,6 +558,9 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<long?>("EmployeeId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsAllowSms")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
@@ -527,6 +592,9 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<DateTime?>("UpdateAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
@@ -583,26 +651,28 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
 
-                    b.Property<long>("OrderId")
+                    b.Property<long>("DebtId")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<DateTime>("PaymentDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("PaymentType")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Status")
+                    b.Property<string>("PaymentType")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("TransactionId")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderId");
+                    b.HasIndex("DebtId");
+
+                    b.HasIndex("StoreId");
 
                     b.ToTable("Payments");
                 });
@@ -640,6 +710,7 @@ namespace StoreManagement.DataAccess.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<string>("ProductBrandName")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<long>("ProductCount")
@@ -654,7 +725,7 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Property<string>("Sku")
                         .HasColumnType("text");
 
-                    b.Property<long?>("StoreId")
+                    b.Property<long>("StoreId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("UpdateAt")
@@ -1105,6 +1176,43 @@ namespace StoreManagement.DataAccess.Migrations
                     b.ToTable("TicketMessages");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Transaction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("OrderId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("PaymentDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PaymentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long?>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("Transactions");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.User", b =>
                 {
                     b.Property<long>("Id")
@@ -1239,6 +1347,33 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Store");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Debt", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Order", "Order")
+                        .WithMany("Debts")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StoreManagement.Domain.Entities.Product", "Product")
+                        .WithMany("Debts")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Delivery", b =>
                 {
                     b.HasOne("StoreManagement.Domain.Entities.Employee", "Employee")
@@ -1340,13 +1475,21 @@ namespace StoreManagement.DataAccess.Migrations
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Payment", b =>
                 {
-                    b.HasOne("StoreManagement.Domain.Entities.Order", "Order")
+                    b.HasOne("StoreManagement.Domain.Entities.Debt", "Debt")
                         .WithMany("Payments")
-                        .HasForeignKey("OrderId")
+                        .HasForeignKey("DebtId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Order");
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Debt");
+
+                    b.Navigation("Store");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Product", b =>
@@ -1354,7 +1497,8 @@ namespace StoreManagement.DataAccess.Migrations
                     b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
                         .WithMany("Products")
                         .HasForeignKey("StoreId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Store");
                 });
@@ -1497,6 +1641,23 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Transaction", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Order", "Order")
+                        .WithMany("Transactions")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Store");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Admin", b =>
                 {
                     b.Navigation("Stores");
@@ -1517,6 +1678,11 @@ namespace StoreManagement.DataAccess.Migrations
                     b.Navigation("Orders");
                 });
 
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Debt", b =>
+                {
+                    b.Navigation("Payments");
+                });
+
             modelBuilder.Entity("StoreManagement.Domain.Entities.Employee", b =>
                 {
                     b.Navigation("Feedbacks");
@@ -1528,13 +1694,17 @@ namespace StoreManagement.DataAccess.Migrations
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Order", b =>
                 {
+                    b.Navigation("Debts");
+
                     b.Navigation("OrderItems");
 
-                    b.Navigation("Payments");
+                    b.Navigation("Transactions");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Product", b =>
                 {
+                    b.Navigation("Debts");
+
                     b.Navigation("Favorites");
 
                     b.Navigation("Images");
