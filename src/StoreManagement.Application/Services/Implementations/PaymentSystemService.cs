@@ -29,13 +29,16 @@ public class PaymentSystemService : IPaymentSystemService
     {
         // Validate MD5 hash
         var secretKey = _option.Key;
-        var generatedHash = GenerateMd5Hash($"{request.click_trans_id}" +
-                                            $"{request.service_id}" +
-                                            $"{secretKey}" +
-                                            $"{request.merchant_trans_id}" +
-                                            $"{request.amount}" +
-                                            $"{request.action}" +
-                                            $"{request.sign_time}");
+        var generatedHash = GenerateMd5Hash(
+            $"{request.click_trans_id}" +
+            $"{request.service_id}" +
+            $"{secretKey}" +
+            $"{request.merchant_trans_id}" +
+            $"{request.amount}" +
+            $"{request.action}" +
+            $"{request.sign_time}"
+        );
+
 
         if (generatedHash != request.sign_string)
         {
@@ -71,12 +74,16 @@ public class PaymentSystemService : IPaymentSystemService
     {
         // Validate MD5 hash
         var secretKey = _option.Key;
-        var generatedHash = GenerateMd5Hash($"{request.click_trans_id}" +
-                                            $"{request.service_id}{secretKey}" +
-                                            $"{request.merchant_trans_id}" +
-                                            $"{request.amount}" +
-                                            $"{request.action}" +
-                                            $"{request.sign_time}");
+        var generatedHash = GenerateMd5Hash(
+           $"{request.click_trans_id}" +
+            $"{request.service_id}" +
+            $"{secretKey}" +
+            $"{request.merchant_trans_id}" +
+            $"{request.merchant_prepare_id}" + // ⚡️ Prepare dan olingan ID
+            $"{request.amount}" +
+            $"{request.action}" +
+            $"{request.sign_time}"
+        );
 
         if (generatedHash != request.sign_string)
         {
@@ -125,11 +132,14 @@ public class PaymentSystemService : IPaymentSystemService
     public async Task<string> GenerateClickPaymentUrlAsync(UrlGeneratorModel request)
     {
         var secretKey = _option.Key;
-        var signString = GenerateMd5Hash($"{request.service_id}" +
-                                         $"{secretKey}" +
-                                         $"{request.transaction_param}" +
-                                         $"{request.amount}" +
-                                         $"{request.merchant_id}");
+        var signString = GenerateMd5Hash(
+            $"{request.service_id}" +
+            $"{secretKey}" +
+            $"{request.transaction_param}" +
+            $"{request.amount}" +
+            $"{request.merchant_id}"
+        );
+
 
         return $"https://my.click.uz/services/pay?service_id={request.service_id}&merchant_id={request.merchant_id}&amount={request.amount}&transaction_param={request.transaction_param}";
     }

@@ -2,7 +2,7 @@
 
 public enum TransactionStatus
 {
-    Pending = 0,
-    Success = 1,
-    Failed = 2
+    Pending = 1,
+    Success ,
+    Failed 
 }

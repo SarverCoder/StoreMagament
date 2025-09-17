@@ -1,8 +1,9 @@
 ﻿namespace StoreManagement.Domain.Enums;
 
-public enum PaymentType
+public enum PaymentMethod    
 {
+    Click = 1,
+    Payme,
     Cash,
-    Card,
-    BankTransfer
+    BankTransfer    
 }   
