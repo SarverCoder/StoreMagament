@@ -9,14 +9,17 @@ namespace StoreManagement.WebApi.BackgroundJob;
 public class OrderRemainingService : BackgroundService
 {
     private readonly IServiceProvider _serviceProvider;
-
-    public OrderRemainingService(IServiceProvider serviceProvider)
+    private readonly ILogger<OrderRemainingService> _logger;
+    public OrderRemainingService(IServiceProvider serviceProvider, ILogger<OrderRemainingService> logger)
     {
         _serviceProvider = serviceProvider;
+        _logger = logger;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        _logger.LogInformation("OrderRemainder service ishga tushdi!");
+
         while (!stoppingToken.IsCancellationRequested)
         {
             using var scope = _serviceProvider.CreateScope();
@@ -29,6 +32,7 @@ public class OrderRemainingService : BackgroundService
             var orders = await context.Orders
                 .Include(o => o.Store)
                 .Include(o => o.Customer)
+                .Include(x => x.Employee)
                 .Where(o => o.ReadyDate.HasValue
                          && !o.IsDeleted
                          && o.Status != OrderStatus.BekorQilindi
@@ -44,11 +48,11 @@ public class OrderRemainingService : BackgroundService
                     .Where(e => e.StoreId == order.StoreId && e.EmployeeRole == EmployeeRole.Owner)
                     .FirstOrDefaultAsync(stoppingToken);
 
-                if (admin != null && !string.IsNullOrEmpty(order.Customer.PhoneNumber))
+                if (admin != null && !string.IsNullOrEmpty(order.Employee?.PhoneNumber))
                 {
                     var smsDto = new SmsRequest
                     {
-                        mobile_phone = order.Customer.PhoneNumber, // ❗ endi sotuvchiga yuboramiz
+                        mobile_phone = order.Employee.PhoneNumber, // ❗ endi sotuvchiga yuboramiz
                         message = $"Hurmatli sotuvchi! Sizning #{order.Id} raqamli buyurtmangiz {order.ReadyDate:dd.MM.yyyy} sanada tayyor bo'ladi. " +
                                   $"Iltimos, buyurtmani o'z vaqtida yetkazib berishga tayyorlaning.",
                         status = SmsStatus.Simple,
