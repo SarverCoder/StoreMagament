@@ -5,5 +5,6 @@ public enum PaymentMethod
     Click = 1,
     Payme,
     Cash,
-    BankTransfer    
+    BankTransfer,
+    Withdraw
 }   

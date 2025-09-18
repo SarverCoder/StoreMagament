@@ -75,7 +75,7 @@ namespace StoreManagement.DataAccess.Migrations
                         {
                             Id = -1L,
                             AdminRole = 1,
-                            CreateAt = new DateTime(2025, 9, 17, 10, 48, 43, 489, DateTimeKind.Utc).AddTicks(5781),
+                            CreateAt = new DateTime(2025, 9, 18, 9, 30, 16, 966, DateTimeKind.Utc).AddTicks(354),
                             FullName = "Adminjon Adminov",
                             IsActive = true,
                             PasswordHash = "oLSi4ZP9LmBgKLgsZFlhzAaIiZNWx2+WDXnePVHdADk=",
@@ -116,6 +116,57 @@ namespace StoreManagement.DataAccess.Migrations
                     b.HasIndex("StoreId");
 
                     b.ToTable("BalanceTransactions");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Banner", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Day")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("StoreId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StoreName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId");
+
+                    b.ToTable("Banners");
                 });
 
             modelBuilder.Entity("StoreManagement.Domain.Entities.Chat", b =>
@@ -1262,6 +1313,17 @@ namespace StoreManagement.DataAccess.Migrations
                 {
                     b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
                         .WithMany("BalanceTransactions")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("StoreManagement.Domain.Entities.Banner", b =>
+                {
+                    b.HasOne("StoreManagement.Domain.Entities.Store", "Store")
+                        .WithMany()
                         .HasForeignKey("StoreId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
