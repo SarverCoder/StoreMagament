@@ -39,7 +39,8 @@ public class DatabaseContext : DbContext
     public DbSet<SmsHistory> SmsHistories { get; set; }
     public DbSet<BalanceTransaction> BalanceTransactions { get; set; }
     public DbSet<Debt> Debts { get; set; }
-    public DbSet<Transaction> Transactions { get; set; }    
+    public DbSet<Transaction> Transactions { get; set; }
+    public DbSet<Banner> Banners { get; set; }  
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

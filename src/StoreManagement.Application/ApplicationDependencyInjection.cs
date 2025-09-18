@@ -52,6 +52,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IPaymentSystemService, PaymentSystemService>();
         services.AddScoped<IDebtService, DebtService>();
         services.AddScoped<IVerificationService, VerificationService>();
+        services.AddScoped<IBannerService, BannerService>();
 
     }
     private static void RegisterAutoMapper(this IServiceCollection services)
