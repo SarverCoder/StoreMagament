@@ -1,3 +1,4 @@
+using Hangfire;
 using Microsoft.Extensions.FileProviders;
 using StoreManagement.Application;
 using StoreManagement.Application.Hubs;
@@ -64,6 +65,10 @@ app.UseDirectoryBrowser(new DirectoryBrowserOptions
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.UseHangfireDashboard();
+
+app.ConfigureHangfireJobs();
 
 app.MapHub<NotificationHub>("/notificationHub");
 

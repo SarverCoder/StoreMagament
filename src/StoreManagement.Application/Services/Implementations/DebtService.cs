@@ -22,6 +22,7 @@ public class DebtService : IDebtService
         var transactions = await _context.Transactions
             .Include(t => t.Order)
             .ThenInclude(o => o.Customer)
+            .Where(x => !x.Order.IsDeleted && x.Order.Status != OrderStatus.BekorQilindi && x.StoreId == storeId)
             .ToListAsync();
 
         var result = transactions.Select(t => new OrderTransactionDto
@@ -57,9 +58,12 @@ public class DebtService : IDebtService
     public async Task<List<PartnerDebtDto>> GetPartnerDebtsAsync(long storeId, string language)
     {
         var debts = await _context.Debts
+            .Include(x => x.Order)
             .Include(x => x.Product)
             .ThenInclude(x => x.Translations)
-            .Where(x => x.StoreId == storeId)
+            .Where(x => x.StoreId == storeId
+                            && !x.Order.IsDeleted            // order o‘chirilmagan
+                            && x.Order.Status != OrderStatus.BekorQilindi)
             .AsSplitQuery()
             .AsNoTracking()
             .ToListAsync();
