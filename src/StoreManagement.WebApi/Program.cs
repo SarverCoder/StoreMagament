@@ -66,7 +66,10 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-app.UseHangfireDashboard();
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [] 
+});
 
 app.ConfigureHangfireJobs();
 
