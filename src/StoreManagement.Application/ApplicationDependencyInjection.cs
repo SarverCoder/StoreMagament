@@ -53,6 +53,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IDebtService, DebtService>();
         services.AddScoped<IVerificationService, VerificationService>();
         services.AddScoped<IBannerService, BannerService>();
+        services.AddScoped<IStoreTariffManagementService, StoreTariffManagementService>();
 
     }
     private static void RegisterAutoMapper(this IServiceCollection services)

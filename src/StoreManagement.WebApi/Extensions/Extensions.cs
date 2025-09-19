@@ -3,6 +3,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using StoreManagement.Application.Options;
 using System.Text;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Serilog;
 using StoreManagement.WebApi.BackgroundJob;
 
@@ -29,6 +31,8 @@ public static class Extensions
         services.AddBackgroundJobs();
 
         services.AddMonitoring(configuration);
+
+        services.AddHangFires( configuration);
 
         return services;
     }
@@ -112,16 +116,17 @@ public static class Extensions
                 builder => builder
                    // .WithOrigins("http://localhost:3000", "https://yourdomain.com") // Frontend URL
                    // .WithOrigins("http://127.0.0.1:5500")
+                   .AllowAnyOrigin()
                     .AllowAnyMethod()
                     .AllowAnyHeader()
-                    .AllowCredentials());
+                    );
         });
     }
 
     public static void AddBackgroundJobs(this IServiceCollection services)
     { 
-        services.AddHostedService<StoreTariffManagementService>();
-        services.AddHostedService<OrderRemainingService>();
+        //services.AddHostedService<StoreTariffManagementService>();
+        //services.AddHostedService<OrderRemainingService>();
     }
     public static void AddMonitoring(this IServiceCollection services, IConfiguration configuration)
     {
@@ -131,7 +136,17 @@ public static class Extensions
                 .ReadFrom
                 .Configuration(configuration);
         });
+    }
 
-        
+    public static void AddHangFires(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddHangfire(config =>
+        {
+            config.UseSimpleAssemblyNameTypeSerializer()
+                .UseRecommendedSerializerSettings()
+                .UsePostgreSqlStorage(configuration.GetConnectionString("DefaultConnection"));
+        });
+
+        services.AddHangfireServer();
     }
 }
