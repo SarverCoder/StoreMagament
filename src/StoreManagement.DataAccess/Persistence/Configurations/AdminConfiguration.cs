@@ -38,7 +38,8 @@ public class AdminConfiguration : IEntityTypeConfiguration<Admin>
             PhoneNumber = "+999999999",
             AdminRole = AdminRole.SuperAdmin,
             PasswordSalt = seedSalt,
-            PasswordHash = Encrypt(seedPassword, seedSalt)
+            PasswordHash = Encrypt(seedPassword, seedSalt),
+            CreateAt = DateTime.MinValue
         };
 
 

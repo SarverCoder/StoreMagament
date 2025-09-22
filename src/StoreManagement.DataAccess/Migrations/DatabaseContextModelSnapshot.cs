@@ -75,7 +75,7 @@ namespace StoreManagement.DataAccess.Migrations
                         {
                             Id = -1L,
                             AdminRole = 1,
-                            CreateAt = new DateTime(2025, 9, 18, 9, 30, 16, 966, DateTimeKind.Utc).AddTicks(354),
+                            CreateAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FullName = "Adminjon Adminov",
                             IsActive = true,
                             PasswordHash = "oLSi4ZP9LmBgKLgsZFlhzAaIiZNWx2+WDXnePVHdADk=",
