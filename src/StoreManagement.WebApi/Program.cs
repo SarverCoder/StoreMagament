@@ -46,8 +46,12 @@ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
+
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = []
+});
 
 app.UseCors("AllowSpecificOrigin");
 
@@ -59,18 +63,11 @@ app.UseDirectoryBrowser(new DirectoryBrowserOptions
 });
 
 app.UseAuthentication();
-
 app.UseAuthorization();
-
-app.UseHangfireDashboard("/hangfire", new DashboardOptions
-{
-    Authorization = [] 
-});
 
 app.ConfigureHangfireJobs();
 
-app.MapHub<NotificationHub>("/notificationHub");
-
+app.MapHub<NotificationHub>("/notification");
 app.MapHub<TicketHub>("/ticketHub");
 
 app.MapControllers();

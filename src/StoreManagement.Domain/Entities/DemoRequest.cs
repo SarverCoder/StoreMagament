@@ -10,6 +10,5 @@ public class DemoRequest : Auditable
     public string CompanyName { get; set; }
     public string Direction { get; set; }
     public DemoStatus DemoStatus { get; set; } = DemoStatus.Yangi;
-    public DateTime CreateAt { get; set; }
         
 }   

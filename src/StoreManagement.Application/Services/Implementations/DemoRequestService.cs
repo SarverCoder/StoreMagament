@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using StoreManagement.Application.Hubs;
 using StoreManagement.Application.Models;
 using StoreManagement.Application.Models.DemoRequests;
 using StoreManagement.DataAccess.Persistence;
@@ -13,12 +15,13 @@ public class DemoRequestService : IDemoRequestService
 {
     private readonly DatabaseContext _context;
     private readonly IMapper _mapper;
-    private readonly INotificationService _notificationService;
-    public DemoRequestService(DatabaseContext context, IMapper mapper, INotificationService notificationService)
+    private readonly IHubContext<NotificationHub> _hubContext;
+    
+    public DemoRequestService(DatabaseContext context, IMapper mapper, IHubContext<NotificationHub> hubContext)
     {
         _context = context;
         _mapper = mapper;
-        _notificationService = notificationService;
+        _hubContext = hubContext;
     }
 
     public async Task<ApiResult<string>> CreateDemoRequestAsync(CreateDemoRequestDto dto)
@@ -44,10 +47,13 @@ public class DemoRequestService : IDemoRequestService
             CreateAt = demo.CreateAt
         };
 
-        await _notificationService.SendDemoRequestNotificationAsync(
-            $"Yangi demo so'rov yaratildi: {demo.FullName} ({demo.CompanyName})",
-            notification
-        );
+        await _hubContext.Clients.Group("Admins")
+            .SendAsync("ReceiveNotification", new
+            {
+                Message = "Demo request status updated",
+                Data = notification
+            });
+
 
         return ApiResult<string>.Success("DemoRequest successfully created");
     }
@@ -71,8 +77,25 @@ public class DemoRequestService : IDemoRequestService
         }
 
         demo.DemoStatus = status;
+        demo.UpdateAt = DateTime.UtcNow;
+
 
         await _context.SaveChangesAsync();
+
+        var notification = new
+        {
+            
+            Status = demo.DemoStatus.ToString(),
+            UpdatedAt = demo.UpdateAt
+        };
+        
+
+        await _hubContext.Clients.Group("Admins")
+            .SendAsync("ReceiveNotification", new
+            {
+                Message = "Demo sorov qabul qilib olindi",
+                Data = notification
+            });
 
         return ApiResult<string>.Success("Request updated");
 
