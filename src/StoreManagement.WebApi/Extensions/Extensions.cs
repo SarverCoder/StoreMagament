@@ -115,11 +115,10 @@ public static class Extensions
             options.AddPolicy("AllowSpecificOrigin",
                 builder => builder
                    // .WithOrigins("http://localhost:3000", "https://yourdomain.com") // Frontend URL
-                    .WithOrigins("http://127.0.0.1:5500")
-                   //.AllowAnyOrigin()
+                    //.WithOrigins("http://127.0.0.1:5500")
+                    .AllowAnyOrigin()
                     .AllowAnyMethod()
                     .AllowAnyHeader()
-                    .AllowCredentials()
                     );
         });
     }
