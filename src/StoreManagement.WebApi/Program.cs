@@ -42,8 +42,8 @@ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
     app.UseSwagger();
     app.UseSwaggerUI(opt =>
     {
-        opt.SwaggerEndpoint("/swagger/v1/swagger.json", "Mebelim v1");
-        opt.RoutePrefix = string.Empty;
+        opt.SwaggerEndpoint("v1/swagger.json", "Mebelim v1");
+        opt.RoutePrefix = "swagger";
     });
 }
 
