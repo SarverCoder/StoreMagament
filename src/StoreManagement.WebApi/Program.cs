@@ -6,6 +6,7 @@ using StoreManagement.DataAccess;
 using StoreManagement.DataAccess.Persistence;
 using StoreManagement.WebApi.Extensions;
 using StoreManagement.WebApi.Middlewares;
+using System.Security.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,11 @@ builder.Services.AddHttpContextAccessor();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
+    options.ConfigureHttpsDefaults(listenOptions =>
+    {
+        listenOptions.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;
+    });
+
     options.Configure(builder.Configuration.GetSection("Kestrel"));
 });
 
